@@ -1,0 +1,23 @@
+name: money_wise_database
+description: "Drift database package for MoneyWise — the only place drift is imported."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  drift: ^2.34.0
+  sqlite3_flutter_libs: ^0.6.0+eol
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  freezed_annotation: ^3.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.34.0
+  build_runner: ^2.15.0
+  freezed: ^3.2.5

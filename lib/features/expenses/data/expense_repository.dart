@@ -1,0 +1,44 @@
+import 'package:injectable/injectable.dart';
+import 'package:money_wise/shared/domain/models/expense.dart';
+import 'package:money_wise_database/money_wise_database.dart';
+
+/// Maps [ExpenseRow] → [Expense]. No business logic.
+@lazySingleton
+class ExpenseRepository {
+  ExpenseRepository(this._db);
+
+  final AppDatabase _db;
+
+  ExpensesDao get _dao => _db.expensesDao;
+
+  Stream<List<Expense>> watchByMonth(DateTime month) =>
+      _dao.watchByMonth(month).map((rows) => rows.map(_toDomain).toList());
+
+  Future<int> add({
+    required int amount,
+    required String description,
+    required int labelId,
+    required DateTime date,
+    String? note,
+  }) =>
+      _dao.insertExpense(
+        amount: amount,
+        description: description,
+        labelId: labelId,
+        date: date,
+        note: note,
+      );
+
+  Future<void> delete(int id) => _dao.deleteExpense(id);
+
+  Expense _toDomain(ExpenseRow row) => Expense(
+        id: row.id,
+        amount: row.amount,
+        description: row.description,
+        labelId: row.labelId,
+        date: row.date,
+        note: row.note,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+}
