@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money_wise_design_system/design_system.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// Month navigation header ("‹ June 2026 ›"). Dumb widget — no store access.
 class MonthSelector extends HookWidget {
@@ -22,12 +23,12 @@ class MonthSelector extends HookWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _ChevronButton(icon: Icons.chevron_left, onTap: onPrevious),
+        _ChevronButton(icon: PhosphorIconsRegular.caretLeft, onTap: onPrevious),
         const SizedBox(width: AppSpacing.s4),
         Text(label, style: AppTextStyles.monthLabel.copyWith(color: AppColors.fg)),
         const SizedBox(width: AppSpacing.s4),
         _ChevronButton(
-          icon: Icons.chevron_right,
+          icon: PhosphorIconsRegular.caretRight,
           onTap: canGoNext ? onNext : null,
         ),
       ],

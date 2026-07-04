@@ -8,11 +8,6 @@ import 'package:money_wise/shared/domain/models/expense.dart';
 
 part 'dashboard_store.g.dart';
 
-const List<String> _monthNames = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
 @injectable
 // ignore: library_private_types_in_public_api
 class DashboardStore = _DashboardStore with _$DashboardStore;
@@ -35,10 +30,6 @@ abstract class _DashboardStore with Store {
 
   @readonly
   int _expectedIncome = 0;
-
-  @computed
-  String get monthLabel =>
-      '${_monthNames[_selectedMonth.month - 1]} ${_selectedMonth.year}';
 
   @computed
   bool get canGoNext {

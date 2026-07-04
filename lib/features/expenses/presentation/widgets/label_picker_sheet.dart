@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:money_wise/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money_wise/shared/domain/models/label.dart';
@@ -30,7 +32,7 @@ class LabelPickerSheet extends HookWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.s16),
-            const Text('Choose a label', style: AppTextStyles.sectionTitle),
+            Text(LocaleKeys.expenses_choose_label.tr(), style: AppTextStyles.sectionTitle),
             const SizedBox(height: AppSpacing.s8),
             Flexible(
               child: ListView.builder(

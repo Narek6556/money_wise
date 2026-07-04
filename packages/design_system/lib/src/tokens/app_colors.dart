@@ -26,6 +26,11 @@ abstract final class AppColors {
   static const Color successBg = Color(0xFFEAF7EF); // savings card gradient start
   static const Color successBd = Color(0xFFB8E4CC); // savings card border
 
+  // --- Error / Negative (semantic only — destructive actions, negative savings) ---
+  static const Color error = Color(0xFFE5484D); // destructive / negative
+  static const Color errorBg = Color(0xFFFDECEC); // negative card bg
+  static const Color errorBd = Color(0xFFF4C7C7); // negative card border
+
   // --- Label data colors (swatches, dots, chips, charts — never large fills) ---
   static const Color lHousing = Color(0xFF4D78C4);
   static const Color lFood = Color(0xFFD09838);

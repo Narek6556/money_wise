@@ -1,15 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:money_wise/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money_wise/shared/domain/models/expense.dart';
 import 'package:money_wise/shared/domain/models/label.dart';
 import 'package:money_wise_design_system/design_system.dart';
-
-const List<String> _monthAbbr = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
-String _shortDate(DateTime d) => '${_monthAbbr[d.month - 1]} ${d.day}';
 
 /// Single expense row used in the expense list and dashboard recents.
 class ExpenseCard extends HookWidget {
@@ -52,7 +47,8 @@ class ExpenseCard extends HookWidget {
                     Text(expense.description, style: AppTextStyles.expenseDesc),
                     const SizedBox(height: AppSpacing.s4),
                     Text(
-                      '${label?.name ?? 'Unlabeled'} · ${_shortDate(expense.date)}',
+                      '${label?.name ?? LocaleKeys.expenses_unlabeled.tr()} · '
+                      '${DateFormat.MMMd(context.locale.languageCode).format(expense.date)}',
                       style: AppTextStyles.expenseMeta
                           .copyWith(color: AppColors.muted),
                     ),

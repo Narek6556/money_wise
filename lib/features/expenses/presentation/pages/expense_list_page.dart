@@ -1,4 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:money_wise/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -6,9 +8,11 @@ import 'package:money_wise/config/di/injection.dart';
 import 'package:money_wise/config/router/app_router.gr.dart';
 import 'package:money_wise/features/expenses/presentation/store/expense_store.dart';
 import 'package:money_wise/shared/domain/models/nav_event.dart';
+import 'package:money_wise/shared/widgets/app_fab.dart';
 import 'package:money_wise/shared/widgets/expense_card.dart';
 import 'package:money_wise/shared/widgets/top_toast.dart';
 import 'package:money_wise_design_system/design_system.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
@@ -17,8 +21,20 @@ class ExpenseListPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = useMemoized(() => getIt<ExpenseStore>());
-    useEffect(() => store.dispose, []);
+    return Provider<ExpenseStore>(
+      create: (_) => getIt<ExpenseStore>(),
+      dispose: (_, store) => store.dispose(),
+      child: const _ExpenseListView(),
+    );
+  }
+}
+
+class _ExpenseListView extends HookWidget {
+  const _ExpenseListView();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = context.read<ExpenseStore>();
 
     useEffect(() {
       final router = context.router;
@@ -39,39 +55,27 @@ class ExpenseListPage extends HookWidget {
 
     useEffect(() {
       final sub = store.errors$.listen((msg) {
-        if (context.mounted) showTopToast(context, msg);
+        if (context.mounted) showTopToast(context, msg.tr());
       });
       return sub.cancel;
     }, [store]);
 
-    return Provider<ExpenseStore>.value(
-      value: store,
-      child: const _ExpenseListView(),
-    );
-  }
-}
-
-class _ExpenseListView extends HookWidget {
-  const _ExpenseListView();
-
-  @override
-  Widget build(BuildContext context) {
-    final store = context.read<ExpenseStore>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Expenses')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: store.openAddExpense,
-        child: const Icon(Icons.add),
+      appBar: AppBar(
+        title: Text(LocaleKeys.expenses_title.tr(), style: AppTextStyles.sectionTitle),
+      ),
+      floatingActionButton: AppFab(
+        onTap: store.openAddExpense,
+        label: LocaleKeys.expenses_add_expense.tr(),
       ),
       body: Observer(
         builder: (context) {
           final expenses = store.sortedExpenses;
           if (expenses.isEmpty) {
             return EmptyState(
-              message:
-                  'No expenses added yet.\nStart by adding your first expense.',
-              icon: Icons.receipt_long_outlined,
-              actionLabel: 'Add Expense',
+              message: LocaleKeys.expenses_empty.tr(),
+              icon: PhosphorIconsRegular.receipt,
+              actionLabel: LocaleKeys.expenses_add_expense.tr(),
               onAction: store.openAddExpense,
             );
           }
@@ -88,11 +92,12 @@ class _ExpenseListView extends HookWidget {
                 background: Container(
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: AppSpacing.s20),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.error,
+                  decoration: const BoxDecoration(
+                    color: AppColors.error,
                     borderRadius: AppRadius.card,
                   ),
-                  child: const Icon(Icons.delete_outline, color: Colors.white),
+                  child: const Icon(PhosphorIconsRegular.trash,
+                      color: Colors.white),
                 ),
                 onDismissed: (_) => store.deleteExpense(expense.id),
                 child: ExpenseCard(

@@ -71,7 +71,7 @@ abstract class _ExpenseStore with Store {
       await _service.deleteExpense(id);
     } catch (_) {
       _expenses = previous;
-      _errors.add('Failed to delete expense. Please try again.');
+      _errors.add('errors.deleteExpenseFailed');
     }
   }
 
@@ -92,7 +92,7 @@ abstract class _ExpenseStore with Store {
       );
       _navigation.add(const NavEvent.pop());
     } catch (_) {
-      _errors.add('Failed to add expense. Please try again.');
+      _errors.add('errors.addExpenseFailed');
     } finally {
       _isSaving = false;
     }

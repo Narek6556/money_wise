@@ -1,0 +1,57 @@
+{
+  "app": {
+    "title": "MoneyWise"
+  },
+  "nav": {
+    "home": "Home",
+    "expenses": "Expenses",
+    "analytics": "Analytics"
+  },
+  "dashboard": {
+    "expected_income": "Expected income",
+    "total_expenses": "Total expenses"
+  },
+  "expenses": {
+    "title": "Expenses",
+    "add_expense": "Add Expense",
+    "save_expense": "Save Expense",
+    "amount_label": "Amount (AMD)",
+    "description": "Description",
+    "label": "Label",
+    "date": "Date",
+    "none_selected": "None selected",
+    "unlabeled": "Unlabeled",
+    "choose_label": "Choose a label",
+    "detail_title": "Expense",
+    "edit_coming_soon": "Editing an expense is coming soon.",
+    "empty": "No expenses added yet.\nStart by adding your first expense.",
+    "validation": "Enter an amount, description, and label."
+  },
+  "errors": {
+    "delete_expense_failed": "Failed to delete expense. Please try again.",
+    "add_expense_failed": "Failed to add expense. Please try again."
+  },
+  "labels": {
+    "title": "Labels",
+    "management_coming_soon": "Label management is coming soon.",
+    "new_label": "New Label",
+    "creation_coming_soon": "Label creation is coming soon."
+  },
+  "income": {
+    "title": "Monthly Income",
+    "coming_soon": "Expected income, savings goal, and income entries go here."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "coming_soon": "Spending breakdowns and savings trends will appear here."
+  },
+  "settings": {
+    "title": "Settings",
+    "manage_labels": "Manage Labels"
+  },
+  "onboarding": {
+    "welcome": "Welcome to MoneyWise",
+    "subtitle": "Track your expenses, income, and savings — fully offline.",
+    "get_started": "Get Started"
+  }
+}

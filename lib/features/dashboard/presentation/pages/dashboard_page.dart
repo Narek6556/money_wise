@@ -1,9 +1,10 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:money_wise/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:money_wise/config/di/injection.dart';
-import 'package:money_wise/config/router/app_router.gr.dart';
 import 'package:money_wise/features/dashboard/presentation/store/dashboard_store.dart';
 import 'package:money_wise/shared/widgets/month_selector.dart';
 import 'package:money_wise_design_system/design_system.dart';
@@ -15,7 +16,6 @@ class DashboardPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Provider<DashboardStore>(
       create: (_) => getIt<DashboardStore>(),
       dispose: (_, state) => state.dispose(),
@@ -43,19 +43,10 @@ class _DashboardView extends HookWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.settings_outlined,
-                    color: AppColors.muted,
-                  ),
-                  onPressed: () => context.router.push(const SettingsRoute()),
-                ),
-              ),
               Observer(
                 builder: (context) => MonthSelector(
-                  label: store.monthLabel,
+                  label: DateFormat.yMMMM(context.locale.languageCode)
+                      .format(store.selectedMonth),
                   onPrevious: store.prevMonth,
                   onNext: store.nextMonth,
                   canGoNext: store.canGoNext,
@@ -67,14 +58,14 @@ class _DashboardView extends HookWidget {
                   children: [
                     Expanded(
                       child: MiniSummaryCard(
-                        eyebrow: 'Expected income',
+                        eyebrow: LocaleKeys.dashboard_expected_income.tr(),
                         amount: store.expectedIncome,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.s11),
                     Expanded(
                       child: MiniSummaryCard(
-                        eyebrow: 'Total expenses',
+                        eyebrow: LocaleKeys.dashboard_total_expenses.tr(),
                         amount: store.totalExpenses,
                       ),
                     ),

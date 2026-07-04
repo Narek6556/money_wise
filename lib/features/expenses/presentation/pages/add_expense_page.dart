@@ -1,4 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:money_wise/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -9,14 +11,8 @@ import 'package:money_wise/shared/domain/models/label.dart';
 import 'package:money_wise/shared/domain/models/nav_event.dart';
 import 'package:money_wise/shared/widgets/top_toast.dart';
 import 'package:money_wise_design_system/design_system.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
-
-const List<String> _monthAbbr = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
-String _formatDate(DateTime d) => '${_monthAbbr[d.month - 1]} ${d.day}, ${d.year}';
 
 @RoutePage()
 class AddExpensePage extends HookWidget {
@@ -24,26 +20,9 @@ class AddExpensePage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = useMemoized(() => getIt<ExpenseStore>());
-    useEffect(() => store.dispose, []);
-
-    useEffect(() {
-      final router = context.router;
-      final sub = store.navigation$.listen((event) {
-        if (event is NavPop) router.maybePop();
-      });
-      return sub.cancel;
-    }, [store]);
-
-    useEffect(() {
-      final sub = store.errors$.listen((msg) {
-        if (context.mounted) showTopToast(context, msg);
-      });
-      return sub.cancel;
-    }, [store]);
-
-    return Provider<ExpenseStore>.value(
-      value: store,
+    return Provider<ExpenseStore>(
+      create: (_) => getIt<ExpenseStore>(),
+      dispose: (_, store) => store.dispose(),
       child: const _AddExpenseView(),
     );
   }
@@ -55,6 +34,22 @@ class _AddExpenseView extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.read<ExpenseStore>();
+
+    useEffect(() {
+      final router = context.router;
+      final sub = store.navigation$.listen((event) {
+        if (event is NavPop) router.maybePop();
+      });
+      return sub.cancel;
+    }, [store]);
+
+    useEffect(() {
+      final sub = store.errors$.listen((msg) {
+        if (context.mounted) showTopToast(context, msg.tr());
+      });
+      return sub.cancel;
+    }, [store]);
+
     final amountController = useTextEditingController();
     final descriptionController = useTextEditingController();
     final selectedLabel = useState<Label?>(null);
@@ -80,7 +75,7 @@ class _AddExpenseView extends HookWidget {
           amount <= 0 ||
           description.isEmpty ||
           label == null) {
-        showTopToast(context, 'Enter an amount, description, and label.');
+        showTopToast(context, LocaleKeys.expenses_validation.tr());
         return;
       }
       await store.addExpense(
@@ -94,9 +89,10 @@ class _AddExpenseView extends HookWidget {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text('Add Expense'),
+        title:
+            Text(LocaleKeys.expenses_add_expense.tr(), style: AppTextStyles.sectionTitle),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(PhosphorIconsRegular.x),
           onPressed: context.router.maybePop,
         ),
       ),
@@ -107,26 +103,32 @@ class _AddExpenseView extends HookWidget {
             controller: amountController,
             autofocus: true,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Amount (AMD)'),
+            decoration:
+                InputDecoration(labelText: LocaleKeys.expenses_amount_label.tr()),
           ),
           const SizedBox(height: AppSpacing.s16),
           TextField(
             controller: descriptionController,
-            decoration: const InputDecoration(labelText: 'Description'),
+            decoration:
+                InputDecoration(labelText: LocaleKeys.expenses_description.tr()),
           ),
           const SizedBox(height: AppSpacing.s8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Label'),
-            subtitle: Text(selectedLabel.value?.name ?? 'None selected'),
-            trailing: const Icon(Icons.chevron_right),
+            title: Text(LocaleKeys.expenses_label.tr()),
+            subtitle:
+                Text(selectedLabel.value?.name ?? LocaleKeys.expenses_none_selected.tr()),
+            trailing: const Icon(PhosphorIconsRegular.caretRight),
             onTap: pickLabel,
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Date'),
-            subtitle: Text(_formatDate(selectedDate.value)),
-            trailing: const Icon(Icons.calendar_today_outlined),
+            title: Text(LocaleKeys.expenses_date.tr()),
+            subtitle: Text(
+              DateFormat.yMMMd(context.locale.languageCode)
+                  .format(selectedDate.value),
+            ),
+            trailing: const Icon(PhosphorIconsRegular.calendarBlank),
             onTap: () async {
               final picked = await showDatePicker(
                 context: context,
@@ -141,7 +143,7 @@ class _AddExpenseView extends HookWidget {
           Observer(
             builder: (context) => FilledButton(
               onPressed: store.isSaving ? null : save,
-              child: const Text('Save Expense'),
+              child: Text(LocaleKeys.expenses_save_expense.tr()),
             ),
           ),
         ],
