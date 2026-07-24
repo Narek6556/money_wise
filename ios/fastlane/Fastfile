@@ -1,0 +1,43 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Build the Flutter app and upload it to TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_content: ENV["APP_STORE_CONNECT_KEY_CONTENT"],
+      is_key_content_base64: true,
+    )
+
+    match(type: "appstore", readonly: true, api_key: api_key)
+
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: "Runner.xcodeproj",
+      code_sign_identity: "Apple Distribution",
+      profile_name: ENV["sigh_#{ENV['APP_IDENTIFIER'] || 'com.moneywise.app'}_appstore_profile-name"],
+      targets: ["Runner"],
+    )
+
+    build_number = latest_testflight_build_number(api_key: api_key) + 1
+
+    Dir.chdir("..") do
+      sh(
+        "flutter", "build", "ipa",
+        "--release",
+        "--build-number=#{build_number}",
+        "--export-options-plist=ios/fastlane/ExportOptions.plist",
+      )
+    end
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: Dir.glob("../build/ios/ipa/*.ipa").first,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false,
+    )
+  end
+end

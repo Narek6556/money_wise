@@ -131,3 +131,34 @@
 **What we rejected:**
 - `StatefulWidget` — verbose, mixes lifecycle and UI
 - `ConsumerWidget` (Riverpod) — rejected with Riverpod itself
+
+---
+
+## ADR-006: GitHub Actions + fastlane match for TestFlight distribution
+
+**Date:** 2026-07
+
+**Decision:** Ship to TestFlight via a macOS GitHub Actions runner (`.github/workflows/testflight.yml`)
+running `bundle exec fastlane beta` (`ios/fastlane/Fastfile`), with code signing handled by
+`fastlane match` (App Store profile type, certs stored in a separate private git repo).
+
+**Context:** Three realistic options: GitHub Actions + fastlane, Codemagic (Flutter-native CI
+with built-in TestFlight publishing), or fully manual Xcode Archive → Upload.
+
+**Rationale:**
+- Keeps CI config in this repo, no third-party CI account/UI to maintain
+- `match` avoids re-generating certificates/profiles by hand on every machine or CI run
+- `latest_testflight_build_number + 1` auto-increments the build number — `pubspec.yaml`'s
+  `version:` still owns the human-facing app version
+- Bundle ID changed from the template placeholder `com.example.moneyWise` to `com.moneywise.app`
+  (registered in both the Xcode project and `fastlane/Appfile`/`ExportOptions.plist`)
+
+**Trade-offs accepted:**
+- Requires a one-time manual setup outside this repo: Apple Developer Program enrollment,
+  App Store Connect app record, App Store Connect API key, and a `match` certs repo — see
+  `ios/fastlane/README.md` for the exact checklist and required GitHub secrets
+- GitHub-hosted macOS runners are slower/more limited than a dedicated mobile CI
+
+**What we rejected:**
+- Codemagic — less config in-repo, but adds a third-party CI dependency for a solo project
+- Manual Xcode Archive/Upload — no repeatability, error-prone for repeated test builds
