@@ -71,3 +71,8 @@ all other features are navigable placeholders.
 - First native build downloads the `sqlite3` prebuilt library (needs network once).
 - Resolved versions are newer than the doc snippets: auto_route 11, injectable 3, get_it 9,
   freezed 3, drift 2.34 — code uses their current (non-deprecated) APIs.
+- **TestFlight CI scaffolded** (see ADR-006): `.github/workflows/testflight.yml` +
+  `ios/fastlane/`. Bundle ID changed `com.example.moneyWise` → `com.moneywise.app`. **Blocked
+  on Apple Developer Program enrollment** for team `7795JKVBRG` — the pipeline cannot run
+  end-to-end until that's active and the manual steps in `ios/fastlane/README.md` are done
+  (App Store Connect app record, API key, match certs repo, GitHub secrets).
