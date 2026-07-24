@@ -55,7 +55,7 @@ class ExpensesList extends HookWidget {
                       left: 2,
                     ),
                     child: Text(
-                      DateFormat.MMMd(locale).format(group.date),
+                      DateFormatter.monthDay(locale, group.date),
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,

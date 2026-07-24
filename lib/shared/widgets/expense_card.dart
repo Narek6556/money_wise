@@ -48,7 +48,7 @@ class ExpenseCard extends HookWidget {
                     const SizedBox(height: AppSpacing.s4),
                     Text(
                       '${label?.name ?? LocaleKeys.expenses_unlabeled.tr()} · '
-                      '${DateFormat.MMMd(context.locale.languageCode).format(expense.date)}',
+                      '${DateFormatter.monthDay(context.locale.languageCode, expense.date)}',
                       style: AppTextStyles.expenseMeta
                           .copyWith(color: AppColors.muted),
                     ),
