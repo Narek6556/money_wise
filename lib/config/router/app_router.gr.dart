@@ -19,7 +19,7 @@ import 'package:money_wise/features/expenses/presentation/pages/add_expense_page
     as _i1;
 import 'package:money_wise/features/expenses/presentation/pages/expense_detail_page.dart'
     as _i4;
-import 'package:money_wise/features/expenses/presentation/pages/expense_list_page.dart'
+import 'package:money_wise/features/expenses/presentation/pages/expenses_list_page.dart'
     as _i5;
 import 'package:money_wise/features/income/presentation/pages/monthly_income_page.dart'
     as _i8;
@@ -130,17 +130,17 @@ class ExpenseDetailRouteArgs {
 }
 
 /// generated route for
-/// [_i5.ExpenseListPage]
-class ExpenseListRoute extends _i12.PageRouteInfo<void> {
-  const ExpenseListRoute({List<_i12.PageRouteInfo>? children})
-    : super(ExpenseListRoute.name, initialChildren: children);
+/// [_i5.ExpensesListPage]
+class ExpensesListRoute extends _i12.PageRouteInfo<void> {
+  const ExpensesListRoute({List<_i12.PageRouteInfo>? children})
+    : super(ExpensesListRoute.name, initialChildren: children);
 
-  static const String name = 'ExpenseListRoute';
+  static const String name = 'ExpensesListRoute';
 
   static _i12.PageInfo page = _i12.PageInfo(
     name,
     builder: (data) {
-      return const _i5.ExpenseListPage();
+      return const _i5.ExpensesListPage();
     },
   );
 }

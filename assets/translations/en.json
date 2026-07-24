@@ -9,27 +9,56 @@
   },
   "dashboard": {
     "expected_income": "Expected income",
-    "total_expenses": "Total expenses"
+    "total_expenses": "Total expenses",
+    "actual_income": "Actual income",
+    "add_income_entry": "Add income entry",
+    "savings_this_month": "Savings this month",
+    "rate_suffix": "rate",
+    "savings_goal": "Savings goal",
+    "set_savings_goal": "Set savings goal",
+    "recent_expenses": "Recent expenses",
+    "see_all": "See all",
+    "no_expenses": "No expenses yet.",
+    "all_labels": "All",
+    "status_on_track": "On track — you're saving more than you spend.",
+    "status_estimated": "Estimated — based on expected income ({} AMD).",
+    "status_overspending": "Overspending — expenses exceed income.",
+    "status_breaking_even": "Breaking even this month."
   },
   "expenses": {
     "title": "Expenses",
     "add_expense": "Add Expense",
     "save_expense": "Save Expense",
-    "amount_label": "Amount (AMD)",
+    "amount_label": "Amount",
     "description": "Description",
     "label": "Label",
     "date": "Date",
     "none_selected": "None selected",
     "unlabeled": "Unlabeled",
     "choose_label": "Choose a label",
+    "search_labels": "Search labels",
+    "create_label": "Create \"{}\" label",
     "detail_title": "Expense",
-    "edit_coming_soon": "Editing an expense is coming soon.",
+    "period_day": "Day",
+    "period_week": "Week",
+    "period_month": "Month",
+    "not_found": "Expense not found.",
+    "note": "Note",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "delete_confirm_title": "Delete expense?",
+    "delete_confirm_message": "This can't be undone.",
     "empty": "No expenses added yet.\nStart by adding your first expense.",
     "validation": "Enter an amount, description, and label."
   },
   "errors": {
     "delete_expense_failed": "Failed to delete expense. Please try again.",
-    "add_expense_failed": "Failed to add expense. Please try again."
+    "add_expense_failed": "Failed to add expense. Please try again.",
+    "update_expense_failed": "Failed to update expense. Please try again.",
+    "update_expected_income_failed": "Failed to update expected income. Please try again.",
+    "add_income_entry_failed": "Failed to add income entry. Please try again.",
+    "remove_income_entry_failed": "Failed to remove income entry. Please try again.",
+    "update_savings_goal_failed": "Failed to update savings goal. Please try again."
   },
   "labels": {
     "title": "Labels",
@@ -39,7 +68,12 @@
   },
   "income": {
     "title": "Monthly Income",
-    "coming_soon": "Expected income, savings goal, and income entries go here."
+    "coming_soon": "Expected income, savings goal, and income entries go here.",
+    "applies_to": "Applies to",
+    "save": "Save",
+    "source": "Source",
+    "source_hint": "e.g. Salary, Freelance",
+    "amount": "Amount"
   },
   "analytics": {
     "title": "Analytics",

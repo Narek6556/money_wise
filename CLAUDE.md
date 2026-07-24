@@ -35,7 +35,8 @@ Fully local, no backend. Backend sync may be added in future — architecture mu
 - NEVER use `StatelessWidget` anywhere in `lib/` — use `HookWidget` always
 - `StatelessWidget` is only allowed in `packages/design_system/`
 - Every page widget uses `@RoutePage()` and extends `HookWidget`
-- Private widgets within a page are prefixed with `_` and defined in the same file
+- Private widgets within a page (or within a `presentation/widgets/` file) are prefixed with `_` and defined in the same file as the widget that uses them
+- **Page widgets must stay small.** A page file contains page/Scaffold *structure* only — composing named section widgets. It must not contain a page-wide `Observer`, inline section UI, or store-field prop-drilling into child widgets. See "Page Composition & Observer Scoping" below — this is a hard rule, not a style preference.
 
 ### Page Pattern — always exactly this shape
 ```dart
@@ -87,7 +88,7 @@ class _FeatureView extends HookWidget {
 ### Layer Rules
 - Stores NEVER import DAOs or Repositories
 - Stores NEVER hold `BuildContext` or router references
-- Navigation from stores uses `PublishSubject<NavEvent>` — the page listens via `useEffect`
+- **Navigation and modals: stores inject `AppNavigator` directly** and call small, single-purpose methods on it (`push`, `showModal`, `selectShellTab`, `pop`, `showSuccessToast`, `showErrorToast`). `AppNavigator` is a `@singleton` — it holds no `BuildContext` itself, resolving one internally via the root navigator key (or a registered `TabsRouter` for shell-tab switches). This is the standard pattern for all new store navigation — see "Navigation Pattern" below. The legacy `PublishSubject<NavEvent>` + page-`useEffect` pattern still exists on some stores; prefer migrating a store to `AppNavigator` fully rather than mixing both.
 - Services own all `BehaviorSubject`s — never stores, never repositories
 - Drift streams never leak past the DAO layer
 - `*Row` Freezed models (from `packages/database/`) never appear past the Repository layer
@@ -95,9 +96,57 @@ class _FeatureView extends HookWidget {
 
 ### Widget Promotion
 - Default: widget is private `_WidgetName` in its page file
+- **A page composed of multiple independent sections (cards, lists, summaries) is split into named widgets in `feature/presentation/widgets/`, even if none of them is reused elsewhere.** The goal is Observer-rebuild scoping and page readability, not just reuse — see "Page Composition & Observer Scoping" below
 - Reused across pages in same feature → `feature/presentation/widgets/`
 - Reused across features → `lib/shared/widgets/`
-- Shared widgets are dumb — no store access, typed params only
+- Shared widgets (`lib/shared/widgets/`) are dumb — no store access, typed params only
+- Feature-scoped section widgets (`feature/presentation/widgets/`) MAY call `context.read<FeatureStore>()` directly — they are not "dumb", they belong to one page
+
+---
+
+## Page Composition & Observer Scoping
+
+**Crucial rule.** Large pages must not be one giant `build()` method with a single page-wide `Observer` wrapping everything. Split each independent section into its own widget file under `feature/presentation/widgets/`. Each section widget:
+- Reads its store itself via `context.read<FeatureStore>()` — no constructor prop-drilling of store fields/callbacks from the page
+- Wraps only the piece of UI that actually needs to react to store changes in its own `Observer` (never one Observer around unrelated sibling content)
+- Is `const`-constructible with no parameters when possible, so the page can compose it declaratively
+
+The page widget itself becomes pure structure: `Scaffold` → layout container (`CustomScrollView`/slivers, see below) → a list of section widgets in order. No `Observer` at the page level, no inline section UI, no store-field reads at the page level (the page's own `useEffect`s are limited to one-shot streams the store still exposes, e.g. `errors$` for toasts).
+
+```dart
+// dashboard_page.dart — page contains structure only
+return Scaffold(
+  floatingActionButton: const DashboardFab(),          // owns its own Observer
+  body: CustomScrollView(
+    slivers: [
+      SliverToBoxAdapter(child: const DashboardMonthSelector()),
+      SliverToBoxAdapter(child: const ExpectedIncomeCard()),
+      SliverToBoxAdapter(child: const SavingsSection()),
+      SliverToBoxAdapter(child: const RecentExpensesSection()),
+    ],
+  ),
+);
+
+// dashboard/presentation/widgets/expected_income_card.dart
+class ExpectedIncomeCard extends HookWidget {
+  const ExpectedIncomeCard({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final store = context.read<DashboardStore>();
+    return Observer(
+      builder: (context) => MiniSummaryCard(
+        amount: store.expectedIncome,
+        onTap: store.onExpectedIncomeTap,
+      ),
+    );
+  }
+}
+```
+
+Why: a page-wide `Observer` rebuilds the *entire* page subtree on every observable change anywhere in the store — expensive and defeats MobX's fine-grained reactivity. Per-widget Observers rebuild only the section that actually changed.
+
+### Scrollable pages use `CustomScrollView` + slivers, not `SingleChildScrollView`
+`SingleChildScrollView` lays out and keeps its entire child subtree alive regardless of what's on screen. Every scrollable feature page (Dashboard, Expenses, etc.) uses `CustomScrollView` with `SliverPadding`/`SliverToBoxAdapter`/`SliverList` instead, so off-screen content is not built/kept alive unnecessarily. Wrap the top padding (page title, status-bar clearance) in the first `SliverPadding`; use a trailing `SliverToBoxAdapter(child: SizedBox(height: ...))` for bottom clearance (e.g. above a FAB) instead of scroll-view-level padding.
 
 ---
 
@@ -278,7 +327,7 @@ sealed class AppEvent with _$AppEvent {
 
 ## Navigation Pattern
 
-Always use `context.router` — never `Navigator` directly.
+Widgets that hold a real `BuildContext` (pages, section widgets) use `context.router` — never `Navigator` directly:
 
 ```dart
 context.router.push(TransactionDetailRoute(id: id));
@@ -286,22 +335,36 @@ context.router.pop();
 context.router.replace(const DashboardRoute());
 ```
 
-Store-triggered navigation:
-```dart
-// Store emits:
-_navigation.add(const NavEvent.pop());
+**Stores inject `AppNavigator` and call it directly** for pushing routes or opening modals — no `PublishSubject<NavEvent>`, no page-level `useEffect` navigation listener. Each navigation action is a small, single-purpose store method:
 
-// Page listens (in HookWidget build):
-useEffect(() {
-  final sub = store.navigation$.listen((event) {
-    switch (event) {
-      case NavPop(): context.router.pop();
-      case NavOpenDetail(:final id): context.router.push(...);
-    }
-  });
-  return sub.cancel;
-}, [store]);
+```dart
+// dashboard_store.dart
+_DashboardStore(this._expenseService, /* ...other deps..., */ this._appNavigator);
+
+final AppNavigator _appNavigator;
+
+void openAddExpense() => _appNavigator.push(const AddExpenseRoute());
+
+void openExpenseDetail(int id) =>
+    _appNavigator.push(ExpenseDetailRoute(id: id));
+
+void onExpectedIncomeTap() => _appNavigator.showModal<void>(
+      builder: (_) => ExpectedIncomeSheet(
+        initialMonth: _selectedMonth,
+        initialAmount: _expectedIncome,
+        onSave: (month, amount) => setExpectedIncome(month: month, amount: amount),
+      ),
+    );
+
+// Switching a shell tab (e.g. "see all" jumping from Dashboard to Expenses):
+void seeAllExpenses() => _appNavigator.selectShellTab(1);
 ```
+
+`AppNavigator` (`lib/config/router/app_navigator.dart`, `@singleton`) wraps the root `AppRouter`, resolving a `BuildContext` internally via `navigatorKey.currentContext` — it never leaks a `BuildContext` into the store. It exposes `push`, `pop`, `showModal`, `showSuccessToast`, `showErrorToast`, and shell-tab helpers (`registerShellTabs`/`unregisterShellTabs`/`selectShellTab`, registered by `AppBottomNav` since a `TabsRouter` is scoped to the shell's widget subtree and isn't reachable from the root context).
+
+Error toasts still go through the store's own `PublishSubject<String> errors$`, listened to by the page's `useEffect` (see Optimistic Update Pattern) — `AppNavigator` is for navigation/modals, not the optimistic-update error flow.
+
+The `NavEvent` sealed union + page-level `navigation$` listener still exists on some older stores (e.g. `ExpenseStore`). Treat it as legacy: new stores use `AppNavigator`, and a store should not mix both patterns.
 
 ---
 
@@ -358,5 +421,9 @@ flutter pub run build_runner build --delete-conflicting-outputs
 - Do not use raw `SharedPreferences` outside `UserPreferencesService`
 - Do not let `*Row` models appear in domain services, stores, or widgets
 - Do not add a widget to `shared/widgets/` unless it is used in 2+ features
-- Do not call `getIt<Store>()` inside a private widget — only in the page's `Provider.create`
+- Do not call `getIt<Store>()` inside a widget — only in the page's `Provider.create`. Section widgets get the store via `context.read<Store>()`, never `getIt`
 - Do not use `useMemoized` + `Provider.value` for stores — use `Provider(create:, dispose:)` instead
+- Do not put page section UI inline in the page's `build()` — extract it to `feature/presentation/widgets/`
+- Do not wrap a whole page (or a whole section containing unrelated pieces) in one `Observer` — scope each `Observer` to the smallest rebuildable unit
+- Do not use `SingleChildScrollView` for a scrollable feature page — use `CustomScrollView` + slivers
+- Do not add a new store dependency on `PublishSubject<NavEvent>` for push/modal navigation — inject `AppNavigator` instead

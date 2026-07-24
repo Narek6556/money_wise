@@ -146,9 +146,48 @@ abstract final class AppTextStyles {
     letterSpacing: -0.54,
   );
 
+  /// Large left-aligned page title replacing an AppBar, e.g. "Expenses":
+  /// 32px/w700.
+  static const TextStyle pageTitle = TextStyle(
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.5,
+  );
+
   /// "See all →" link: 13px/w500.
   static const TextStyle seeAllLink = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,
+  );
+
+  // --- Bottom sheets ---
+
+  /// Bottom sheet header title, e.g. "Expected income": 17px/w600.
+  static const TextStyle sheetTitle = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.17,
+  );
+
+  /// Input field label, e.g. "APPLIES TO": 10.5px/w600 (uppercase at call site).
+  static const TextStyle fieldLabel = TextStyle(
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.95,
+  );
+
+  /// Primary CTA button label, e.g. "Save": 17px/w600.
+  static const TextStyle buttonLabel = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.2,
+  );
+
+  /// Regular text-field value/input text, e.g. month field, source field:
+  /// 15px/w600.
+  static const TextStyle fieldValue = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.075,
   );
 }

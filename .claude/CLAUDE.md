@@ -100,6 +100,8 @@ Update the checklist after completing each layer.
 - **Never use arbitrary spacing values.** All padding and gaps must come from `AppSpacing`
 - **Never use `StatefulWidget` anywhere in `lib/`.** Use `HookWidget`
 - **Never use `StatelessWidget` in `lib/`.** `StatelessWidget` is allowed only in `packages/design_system/`
+- **Never build a large page as one `build()` method with one page-wide `Observer`.** Split each section into its own widget in `feature/presentation/widgets/` — each reads its store via `context.read<Store>()` and wraps only itself in `Observer`. The page's `build()` is page structure only (see `CLAUDE.md` → "Page Composition & Observer Scoping" for the full pattern and example)
+- **Never use `SingleChildScrollView` for a scrollable feature page.** Use `CustomScrollView` + slivers (`SliverPadding`/`SliverToBoxAdapter`/`SliverList`) — it avoids building/keeping alive off-screen content
 
 ### FAB
 - **Home tab:** circular (54×54px, icon only)
@@ -115,7 +117,8 @@ Update the checklist after completing each layer.
 ### Stores
 - Stores never import DAOs or Repositories
 - Stores never hold `BuildContext`
-- Navigation triggered via `PublishSubject<NavEvent>` — page listens with `useEffect`
+- **Navigation and modals: stores inject `AppNavigator` (`lib/config/router/app_navigator.dart`, `@singleton`) directly and call small single-purpose methods on it** — `push`, `showModal`, `pop`, `selectShellTab`, `showSuccessToast`/`showErrorToast`. `AppNavigator` resolves its own `BuildContext` internally (root navigator key, or a `TabsRouter` registered by `AppBottomNav` for shell-tab switches) — it never leaks into the store. This replaces the old `PublishSubject<NavEvent>` + page-`useEffect` pattern for new/refactored stores; see `CLAUDE.md` → "Navigation Pattern" for the full example
+- Error toasts still go through the store's own `PublishSubject<String> errors$`, listened to by the page — unrelated to `AppNavigator`
 - All mutations are optimistic: snapshot → apply → persist → rollback on failure + emit `errors$`
 - `BehaviorSubject` lives in Services only, never in Stores
 

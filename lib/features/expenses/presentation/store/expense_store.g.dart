@@ -9,32 +9,142 @@ part of 'expense_store.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$ExpenseStore on _ExpenseStore, Store {
-  Computed<List<Expense>>? _$sortedExpensesComputed;
+  Computed<bool>? _$hasExpensesComputed;
 
   @override
-  List<Expense> get sortedExpenses =>
-      (_$sortedExpensesComputed ??= Computed<List<Expense>>(
-        () => super.sortedExpenses,
-        name: '_ExpenseStore.sortedExpenses',
-      )).value;
+  bool get hasExpenses => (_$hasExpensesComputed ??= Computed<bool>(
+    () => super.hasExpenses,
+    name: '_ExpenseStore.hasExpenses',
+  )).value;
+  Computed<List<Label>>? _$filterLabelsComputed;
 
-  late final _$_expensesAtom = Atom(
-    name: '_ExpenseStore._expenses',
+  @override
+  List<Label> get filterLabels =>
+      (_$filterLabelsComputed ??= Computed<List<Label>>(
+        () => super.filterLabels,
+        name: '_ExpenseStore.filterLabels',
+      )).value;
+  Computed<List<Expense>>? _$filteredExpensesComputed;
+
+  @override
+  List<Expense> get filteredExpenses =>
+      (_$filteredExpensesComputed ??= Computed<List<Expense>>(
+        () => super.filteredExpenses,
+        name: '_ExpenseStore.filteredExpenses',
+      )).value;
+  Computed<List<ExpenseGroup>>? _$groupedExpensesComputed;
+
+  @override
+  List<ExpenseGroup> get groupedExpenses =>
+      (_$groupedExpensesComputed ??= Computed<List<ExpenseGroup>>(
+        () => super.groupedExpenses,
+        name: '_ExpenseStore.groupedExpenses',
+      )).value;
+  Computed<int>? _$periodTotalComputed;
+
+  @override
+  int get periodTotal => (_$periodTotalComputed ??= Computed<int>(
+    () => super.periodTotal,
+    name: '_ExpenseStore.periodTotal',
+  )).value;
+
+  late final _$_periodAtom = Atom(
+    name: '_ExpenseStore._period',
     context: context,
   );
 
-  ObservableList<Expense> get expenses {
-    _$_expensesAtom.reportRead();
-    return super._expenses;
+  ExpensePeriod get period {
+    _$_periodAtom.reportRead();
+    return super._period;
   }
 
   @override
-  ObservableList<Expense> get _expenses => expenses;
+  ExpensePeriod get _period => period;
 
   @override
-  set _expenses(ObservableList<Expense> value) {
-    _$_expensesAtom.reportWrite(value, super._expenses, () {
-      super._expenses = value;
+  set _period(ExpensePeriod value) {
+    _$_periodAtom.reportWrite(value, super._period, () {
+      super._period = value;
+    });
+  }
+
+  late final _$_selectedDayAtom = Atom(
+    name: '_ExpenseStore._selectedDay',
+    context: context,
+  );
+
+  DateTime get selectedDay {
+    _$_selectedDayAtom.reportRead();
+    return super._selectedDay;
+  }
+
+  @override
+  DateTime get _selectedDay => selectedDay;
+
+  @override
+  set _selectedDay(DateTime value) {
+    _$_selectedDayAtom.reportWrite(value, super._selectedDay, () {
+      super._selectedDay = value;
+    });
+  }
+
+  late final _$_selectedWeekStartAtom = Atom(
+    name: '_ExpenseStore._selectedWeekStart',
+    context: context,
+  );
+
+  DateTime get selectedWeekStart {
+    _$_selectedWeekStartAtom.reportRead();
+    return super._selectedWeekStart;
+  }
+
+  @override
+  DateTime get _selectedWeekStart => selectedWeekStart;
+
+  @override
+  set _selectedWeekStart(DateTime value) {
+    _$_selectedWeekStartAtom.reportWrite(value, super._selectedWeekStart, () {
+      super._selectedWeekStart = value;
+    });
+  }
+
+  late final _$_selectedMonthAtom = Atom(
+    name: '_ExpenseStore._selectedMonth',
+    context: context,
+  );
+
+  DateTime get selectedMonth {
+    _$_selectedMonthAtom.reportRead();
+    return super._selectedMonth;
+  }
+
+  @override
+  DateTime get _selectedMonth => selectedMonth;
+
+  @override
+  set _selectedMonth(DateTime value) {
+    _$_selectedMonthAtom.reportWrite(value, super._selectedMonth, () {
+      super._selectedMonth = value;
+    });
+  }
+
+  late final _$_periodExpensesAtom = Atom(
+    name: '_ExpenseStore._periodExpenses',
+    context: context,
+  );
+
+  ObservableList<Expense> get periodExpenses {
+    _$_periodExpensesAtom.reportRead();
+    return super._periodExpenses;
+  }
+
+  @override
+  ObservableList<Expense> get _periodExpenses => periodExpenses;
+
+  @override
+  set _periodExpenses(ObservableList<Expense> value) {
+    _$_periodExpensesAtom.reportWrite(value, super._periodExpenses, () {
+      super._periodExpenses = value;
     });
   }
 
@@ -78,6 +188,26 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
+  late final _$_activeLabelIdAtom = Atom(
+    name: '_ExpenseStore._activeLabelId',
+    context: context,
+  );
+
+  int? get activeLabelId {
+    _$_activeLabelIdAtom.reportRead();
+    return super._activeLabelId;
+  }
+
+  @override
+  int? get _activeLabelId => activeLabelId;
+
+  @override
+  set _activeLabelId(int? value) {
+    _$_activeLabelIdAtom.reportWrite(value, super._activeLabelId, () {
+      super._activeLabelId = value;
+    });
+  }
+
   late final _$deleteExpenseAsyncAction = AsyncAction(
     '_ExpenseStore.deleteExpense',
     context: context,
@@ -116,12 +246,12 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   );
 
   @override
-  void _onExpenses(List<Expense> list) {
+  void _onPeriodExpenses(List<Expense> list) {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
-      name: '_ExpenseStore._onExpenses',
+      name: '_ExpenseStore._onPeriodExpenses',
     );
     try {
-      return super._onExpenses(list);
+      return super._onPeriodExpenses(list);
     } finally {
       _$_ExpenseStoreActionController.endAction(_$actionInfo);
     }
@@ -140,9 +270,97 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   }
 
   @override
+  void setPeriod(ExpensePeriod period) {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.setPeriod',
+    );
+    try {
+      return super.setPeriod(period);
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void previous() {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.previous',
+    );
+    try {
+      return super.previous();
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void next() {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.next',
+    );
+    try {
+      return super.next();
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void jumpToMonth(int year, int monthIndex) {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.jumpToMonth',
+    );
+    try {
+      return super.jumpToMonth(year, monthIndex);
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void jumpToDay(DateTime day) {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.jumpToDay',
+    );
+    try {
+      return super.jumpToDay(day);
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void jumpToWeek(DateTime anyDayInWeek) {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.jumpToWeek',
+    );
+    try {
+      return super.jumpToWeek(anyDayInWeek);
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void selectLabel(int? labelId) {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.selectLabel',
+    );
+    try {
+      return super.selectLabel(labelId);
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   String toString() {
     return '''
-sortedExpenses: ${sortedExpenses}
+hasExpenses: ${hasExpenses},
+filterLabels: ${filterLabels},
+filteredExpenses: ${filteredExpenses},
+groupedExpenses: ${groupedExpenses},
+periodTotal: ${periodTotal}
     ''';
   }
 }

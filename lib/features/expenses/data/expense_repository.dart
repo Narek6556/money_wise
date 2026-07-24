@@ -14,6 +14,15 @@ class ExpenseRepository {
   Stream<List<Expense>> watchByMonth(DateTime month) =>
       _dao.watchByMonth(month).map((rows) => rows.map(_toDomain).toList());
 
+  Stream<List<Expense>> watchByRange(DateTime start, DateTime end) => _dao
+      .watchByRange(start, end)
+      .map((rows) => rows.map(_toDomain).toList());
+
+  Future<Expense?> getById(int id) async {
+    final row = await _dao.getById(id);
+    return row == null ? null : _toDomain(row);
+  }
+
   Future<int> add({
     required int amount,
     required String description,
@@ -22,6 +31,23 @@ class ExpenseRepository {
     String? note,
   }) =>
       _dao.insertExpense(
+        amount: amount,
+        description: description,
+        labelId: labelId,
+        date: date,
+        note: note,
+      );
+
+  Future<void> update({
+    required int id,
+    required int amount,
+    required String description,
+    required int labelId,
+    required DateTime date,
+    String? note,
+  }) =>
+      _dao.updateExpense(
+        id: id,
         amount: amount,
         description: description,
         labelId: labelId,

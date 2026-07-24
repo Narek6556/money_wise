@@ -10,4 +10,8 @@ sealed class NavEvent with _$NavEvent {
   const factory NavEvent.openAddExpense() = NavOpenAddExpense;
   const factory NavEvent.openMonthlyIncome(int year, int month) =
       NavOpenMonthlyIncome;
+  const factory NavEvent.openExpectedIncomeSheet() = NavOpenExpectedIncomeSheet;
+  const factory NavEvent.openAddIncomeEntrySheet() = NavOpenAddIncomeEntrySheet;
+  const factory NavEvent.openExpenseList() = NavOpenExpenseList;
+  const factory NavEvent.openSavingsGoalSheet() = NavOpenSavingsGoalSheet;
 }

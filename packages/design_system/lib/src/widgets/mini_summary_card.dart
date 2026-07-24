@@ -15,16 +15,18 @@ class MiniSummaryCard extends StatelessWidget {
     required this.eyebrow,
     required this.amount,
     this.currencySuffix = 'AMD',
+    this.onTap,
   });
 
   final String eyebrow;
   final int amount;
   final String currencySuffix;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final amountStyle = AppTextStyles.amountMini.copyWith(color: AppColors.fg);
-    return Container(
+    final card = Container(
       padding: AppSpacing.cardPaddingMini,
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -59,6 +61,11 @@ class MiniSummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    return GestureDetector(
+      onTap: onTap,
+      child: card,
     );
   }
 }

@@ -21,8 +21,10 @@ class LabelService {
 
   List<Label> get current => _labels.valueOrNull ?? const [];
 
-  Future<void> createLabel(String name, String color, [String? icon]) =>
-      _repo.create(name: name, color: color, icon: icon);
+  Future<Label> createLabel(String name, String color, [String? icon]) async {
+    final id = await _repo.create(name: name, color: color, icon: icon);
+    return Label(id: id, name: name, color: color, icon: icon, createdAt: DateTime.now());
+  }
 
   // Kept for symmetry with the architecture; the subscription lives for the
   // app's lifetime since the service is a singleton.

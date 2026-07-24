@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:money_wise/config/di/injection.dart';
 import 'package:money_wise/features/expenses/presentation/store/expense_store.dart';
+import 'package:money_wise/features/expenses/presentation/widgets/expense_form_fields.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/label_picker_sheet.dart';
 import 'package:money_wise/shared/domain/models/label.dart';
 import 'package:money_wise/shared/domain/models/nav_event.dart';
@@ -51,9 +52,19 @@ class _AddExpenseView extends HookWidget {
     }, [store]);
 
     final amountController = useTextEditingController();
+    final amountFocusNode = useFocusNode();
     final descriptionController = useTextEditingController();
+    final amountText = useValueListenable(amountController);
+    final descriptionText = useValueListenable(descriptionController);
     final selectedLabel = useState<Label?>(null);
     final selectedDate = useState<DateTime>(DateTime.now());
+
+    final parsedAmount = int.tryParse(amountText.text.trim());
+    final canSave =
+        parsedAmount != null &&
+        parsedAmount > 0 &&
+        descriptionText.text.trim().isNotEmpty &&
+        selectedLabel.value != null;
 
     Future<void> pickLabel() async {
       final label = await showModalBottomSheet<Label>(
@@ -62,91 +73,165 @@ class _AddExpenseView extends HookWidget {
         useSafeArea: true,
         backgroundColor: AppColors.surface,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetBr),
-        builder: (_) => LabelPickerSheet(labels: store.labels),
+        builder: (_) =>
+            LabelPickerSheet(labels: store.labels, onCreate: store.createLabel),
       );
       if (label != null) selectedLabel.value = label;
     }
 
+    Future<void> pickDate() async {
+      final picked = await showAppDatePicker(
+        context: context,
+        initialDate: selectedDate.value,
+      );
+      if (picked != null) selectedDate.value = picked;
+    }
+
     Future<void> save() async {
-      final amount = int.tryParse(amountController.text.trim());
-      final description = descriptionController.text.trim();
-      final label = selectedLabel.value;
-      if (amount == null ||
-          amount <= 0 ||
-          description.isEmpty ||
-          label == null) {
+      if (!canSave) {
         showTopToast(context, LocaleKeys.expenses_validation.tr());
         return;
       }
       await store.addExpense(
-        amount: amount,
-        description: description,
-        labelId: label.id,
+        amount: parsedAmount,
+        description: descriptionText.text.trim(),
+        labelId: selectedLabel.value!.id,
         date: selectedDate.value,
       );
     }
 
     return Scaffold(
+      backgroundColor: AppColors.bg,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title:
-            Text(LocaleKeys.expenses_add_expense.tr(), style: AppTextStyles.sectionTitle),
+        backgroundColor: AppColors.bg,
+        elevation: 0,
+        title: Text(
+          LocaleKeys.expenses_add_expense.tr(),
+          style: AppTextStyles.sectionTitle,
+        ),
         leading: IconButton(
-          icon: const Icon(PhosphorIconsRegular.x),
+          icon: const Icon(PhosphorIconsRegular.caretLeft),
           onPressed: context.router.maybePop,
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.s16),
-        children: [
-          TextField(
-            controller: amountController,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            decoration:
-                InputDecoration(labelText: LocaleKeys.expenses_amount_label.tr()),
-          ),
-          const SizedBox(height: AppSpacing.s16),
-          TextField(
-            controller: descriptionController,
-            decoration:
-                InputDecoration(labelText: LocaleKeys.expenses_description.tr()),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(LocaleKeys.expenses_label.tr()),
-            subtitle:
-                Text(selectedLabel.value?.name ?? LocaleKeys.expenses_none_selected.tr()),
-            trailing: const Icon(PhosphorIconsRegular.caretRight),
-            onTap: pickLabel,
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(LocaleKeys.expenses_date.tr()),
-            subtitle: Text(
-              DateFormat.yMMMd(context.locale.languageCode)
-                  .format(selectedDate.value),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                children: [
+                  AppTextField(
+                    controller: amountController,
+                    focusNode: amountFocusNode,
+                    label: LocaleKeys.expenses_amount_label.tr(),
+                    hintText: '0',
+                    suffixText: 'AMD',
+                    keyboardType: TextInputType.number,
+                    autofocus: true,
+                    large: true,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  AppTextField(
+                    controller: descriptionController,
+                    label: LocaleKeys.expenses_description.tr(),
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  FieldLabel(text: LocaleKeys.expenses_label.tr()),
+                  BoxedRow(
+                    onTap: pickLabel,
+                    leading: selectedLabel.value != null
+                        ? Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.fromHex(
+                                selectedLabel.value!.color,
+                              ),
+                            ),
+                          )
+                        : const Icon(
+                            PhosphorIconsRegular.tag,
+                            size: 18,
+                            color: AppColors.muted,
+                          ),
+                    text:
+                        selectedLabel.value?.name ??
+                        LocaleKeys.expenses_none_selected.tr(),
+                    textColor: selectedLabel.value != null
+                        ? AppColors.fg
+                        : AppColors.faint,
+                    trailing: PhosphorIconsRegular.caretRight,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  FieldLabel(text: LocaleKeys.expenses_date.tr()),
+                  BoxedRow(
+                    onTap: pickDate,
+                    leading: const Icon(
+                      PhosphorIconsRegular.calendarBlank,
+                      size: 18,
+                      color: AppColors.muted,
+                    ),
+                    text: DateFormat.yMMMd(
+                      context.locale.languageCode,
+                    ).format(selectedDate.value),
+                    textColor: AppColors.fg,
+                  ),
+                ],
+              ),
             ),
-            trailing: const Icon(PhosphorIconsRegular.calendarBlank),
-            onTap: () async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: selectedDate.value,
-                firstDate: DateTime(2020),
-                lastDate: DateTime(2100),
-              );
-              if (picked != null) selectedDate.value = picked;
-            },
-          ),
-          const SizedBox(height: AppSpacing.s24),
-          Observer(
-            builder: (context) => FilledButton(
-              onPressed: store.isSaving ? null : save,
-              child: Text(LocaleKeys.expenses_save_expense.tr()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s16,
+                AppSpacing.s8,
+                AppSpacing.s16,
+                AppSpacing.s16,
+              ),
+              child: Observer(
+                builder: (context) => GestureDetector(
+                  onTap: store.isSaving ? null : save,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    curve: AppAnim.ease,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: canSave
+                          ? const LinearGradient(
+                              begin: Alignment(-0.94, -0.34),
+                              end: Alignment(0.94, 0.34),
+                              colors: [AppColors.accent, AppColors.accent2],
+                            )
+                          : null,
+                      color: canSave ? null : AppColors.border,
+                      borderRadius: const BorderRadius.all(Radius.circular(14)),
+                      boxShadow: canSave
+                          ? [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFF3A56D8,
+                                ).withValues(alpha: 0.60),
+                                offset: const Offset(0, 10),
+                                blurRadius: 24,
+                                spreadRadius: -10,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(
+                      LocaleKeys.expenses_save_expense.tr(),
+                      style: AppTextStyles.buttonLabel.copyWith(
+                        color: canSave ? Colors.white : AppColors.muted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

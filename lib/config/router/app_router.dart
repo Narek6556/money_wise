@@ -16,7 +16,7 @@ class AppRouter extends RootStackRouter {
           guards: [_onboardingGuard],
           children: [
             AutoRoute(page: DashboardRoute.page),
-            AutoRoute(page: ExpenseListRoute.page),
+            AutoRoute(page: ExpensesListRoute.page),
             AutoRoute(page: AnalyticsRoute.page),
           ],
         ),

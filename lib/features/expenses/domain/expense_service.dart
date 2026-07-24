@@ -1,35 +1,29 @@
-import 'dart:async';
-
 import 'package:injectable/injectable.dart';
 import 'package:money_wise/features/expenses/data/expense_repository.dart';
 import 'package:money_wise/shared/domain/models/expense.dart';
 import 'package:money_wise/shared/services/event_bus.dart';
-import 'package:rxdart/rxdart.dart';
 
-/// Exposes the current month's expenses and the mutation operations.
+/// Exposes expense queries and the mutation operations.
 @singleton
 class ExpenseService {
-  ExpenseService(this._repo, this._eventBus) {
-    _bind(DateTime.now());
-  }
+  ExpenseService(this._repo, this._eventBus);
 
   final ExpenseRepository _repo;
   final EventBus _eventBus;
 
-  final BehaviorSubject<List<Expense>> _expenses = BehaviorSubject.seeded([]);
-  StreamSubscription<List<Expense>>? _sub;
-
-  Stream<List<Expense>> get expenses$ => _expenses.stream;
-
   /// Live expenses for an arbitrary [month] (used by month-scoped screens like
-  /// Home). Independent of the current-month [expenses$] subject.
+  /// Home).
   Stream<List<Expense>> watchByMonth(DateTime month) =>
       _repo.watchByMonth(month);
 
-  void _bind(DateTime month) {
-    _sub?.cancel();
-    _sub = _repo.watchByMonth(month).listen(_expenses.add);
-  }
+  /// Live expenses within `[start, end)` — used for day/week/arbitrary range
+  /// filtering (e.g. the Expenses list's period picker).
+  Stream<List<Expense>> watchByRange(DateTime start, DateTime end) =>
+      _repo.watchByRange(start, end);
+
+  /// One-off fetch by id — used by the detail screen, which may be reached
+  /// for an expense outside the current month.
+  Future<Expense?> getExpense(int id) => _repo.getById(id);
 
   Future<void> addExpense({
     required int amount,
@@ -60,6 +54,26 @@ class ExpenseService {
         ),
       ),
     );
+  }
+
+  Future<void> updateExpense({
+    required int id,
+    required int amount,
+    required String description,
+    required int labelId,
+    required DateTime date,
+    String? note,
+  }) async {
+    await _repo.update(
+      id: id,
+      amount: amount,
+      description: description,
+      labelId: labelId,
+      date: date,
+      note: note,
+    );
+    final updated = await _repo.getById(id);
+    if (updated != null) _eventBus.emit(AppEvent.expenseUpdated(updated));
   }
 
   Future<void> deleteExpense(int id) async {

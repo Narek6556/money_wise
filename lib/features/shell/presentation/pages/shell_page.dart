@@ -12,16 +12,13 @@ class ShellPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     return AutoTabsScaffold(
-      extendBody: true,
-      routes: const [
-        DashboardRoute(),
-        ExpenseListRoute(),
-        AnalyticsRoute(),
-      ],
+      extendBody: false,
+      routes: const [DashboardRoute(), ExpensesListRoute(), AnalyticsRoute()],
       bottomNavigationBuilder: (context, tabsRouter) {
         return AppBottomNav(
           activeIndex: tabsRouter.activeIndex,
           onTabSelected: tabsRouter.setActiveIndex,
+          tabsRouter: tabsRouter,
         );
       },
     );
