@@ -10,8 +10,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
 /// The current period's expenses, grouped by day — or a centered, static
-/// empty state when there's nothing to show (no scroll view at all, since
-/// there's nothing to scroll).
+/// empty state when there's nothing to show. Returns sliver content directly
+/// so it composes into the page's own `CustomScrollView`.
 class ExpensesList extends HookWidget {
   const ExpensesList({super.key});
 
@@ -21,12 +21,15 @@ class ExpensesList extends HookWidget {
     return Observer(
       builder: (context) {
         if (!store.hasExpenses) {
-          return Center(
-            child: EmptyState(
-              message: LocaleKeys.expenses_empty.tr(),
-              icon: PhosphorIconsRegular.receipt,
-              actionLabel: LocaleKeys.expenses_add_expense.tr(),
-              onAction: store.openAddExpense,
+          return SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: EmptyState(
+                message: LocaleKeys.expenses_empty.tr(),
+                icon: PhosphorIconsRegular.receipt,
+                actionLabel: LocaleKeys.expenses_add_expense.tr(),
+                onAction: store.openAddExpense,
+              ),
             ),
           );
         }
@@ -34,49 +37,54 @@ class ExpensesList extends HookWidget {
         final groups = store.groupedExpenses;
         final locale = context.locale.languageCode;
 
-        return ListView.builder(
+        return SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.s18,
             AppSpacing.s4,
             AppSpacing.s18,
             100,
           ),
-          itemCount: groups.length,
-          itemBuilder: (context, index) {
-            final group = groups[index];
-            return Padding(
-              padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.s16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: AppSpacing.s8,
-                      left: 2,
-                    ),
-                    child: Text(
-                      DateFormat.MMMd(locale).format(group.date),
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.muted,
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final group = groups[index];
+                return Padding(
+                  padding:
+                      EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.s16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSpacing.s8,
+                          left: 2,
+                        ),
+                        child: Text(
+                          DateFormat.MMMd(locale).format(group.date),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.muted,
+                          ),
+                        ),
                       ),
-                    ),
+                      for (var i = 0; i < group.expenses.length; i++) ...[
+                        if (i > 0) const SizedBox(height: AppSpacing.s11),
+                        DismissibleExpenseCard(
+                          expense: group.expenses[i],
+                          label: store.labelFor(group.expenses[i].labelId),
+                          onDismissed: store.deleteExpense,
+                          onTap: () =>
+                              store.openExpenseDetail(group.expenses[i].id),
+                        ),
+                      ],
+                    ],
                   ),
-                  for (var i = 0; i < group.expenses.length; i++) ...[
-                    if (i > 0) const SizedBox(height: AppSpacing.s11),
-                    DismissibleExpenseCard(
-                      expense: group.expenses[i],
-                      label: store.labelFor(group.expenses[i].labelId),
-                      onDismissed: store.deleteExpense,
-                      onTap: () =>
-                          store.openExpenseDetail(group.expenses[i].id),
-                    ),
-                  ],
-                ],
-              ),
-            );
-          },
+                );
+              },
+              childCount: groups.length,
+            ),
+          ),
         );
       },
     );

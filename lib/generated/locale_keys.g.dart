@@ -38,6 +38,11 @@ abstract class  LocaleKeys {
   static const expenses_choose_label = 'expenses.choose_label';
   static const expenses_search_labels = 'expenses.search_labels';
   static const expenses_create_label = 'expenses.create_label';
+  static const expenses_create_new_label = 'expenses.create_new_label';
+  static const expenses_new_label_title = 'expenses.new_label_title';
+  static const expenses_label_title_hint = 'expenses.label_title_hint';
+  static const expenses_color = 'expenses.color';
+  static const expenses_create_label_action = 'expenses.create_label_action';
   static const expenses_detail_title = 'expenses.detail_title';
   static const expenses_period_day = 'expenses.period_day';
   static const expenses_period_week = 'expenses.period_week';
@@ -73,7 +78,12 @@ abstract class  LocaleKeys {
   static const income_amount = 'income.amount';
   static const income = 'income';
   static const analytics_title = 'analytics.title';
-  static const analytics_coming_soon = 'analytics.coming_soon';
+  static const analytics_income = 'analytics.income';
+  static const analytics_expenses = 'analytics.expenses';
+  static const analytics_spending_by_category = 'analytics.spending_by_category';
+  static const analytics_monthly_savings = 'analytics.monthly_savings';
+  static const analytics_top_categories = 'analytics.top_categories';
+  static const analytics_no_expenses = 'analytics.no_expenses';
   static const analytics = 'analytics';
   static const settings_title = 'settings.title';
   static const settings_manage_labels = 'settings.manage_labels';

@@ -19,6 +19,8 @@ import 'package:money_wise/core/preferences/user_preferences_service.dart'
     as _i33;
 import 'package:money_wise/features/analytics/domain/analytics_service.dart'
     as _i928;
+import 'package:money_wise/features/analytics/presentation/store/analytics_store.dart'
+    as _i482;
 import 'package:money_wise/features/dashboard/domain/dashboard_service.dart'
     as _i594;
 import 'package:money_wise/features/dashboard/presentation/store/dashboard_store.dart'
@@ -127,6 +129,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.singleton<_i344.AppNavigator>(
       () => _i344.AppNavigator(gh<_i809.AppRouter>()),
+    );
+    gh.factory<_i482.AnalyticsStore>(
+      () => _i482.AnalyticsStore(
+        gh<_i110.ExpenseService>(),
+        gh<_i224.LabelService>(),
+        gh<_i795.GetMonthlyIncomeUseCase>(),
+        gh<_i200.WatchIncomeEntriesUseCase>(),
+      ),
     );
     gh.factory<_i894.LabelStore>(
       () => _i894.LabelStore(gh<_i224.LabelService>()),

@@ -93,7 +93,7 @@ class _DashboardView extends HookWidget {
               ],
             ),
           ),
-          const TopScrollBlur(),
+          // const TopScrollBlur(),
         ],
       ),
     );

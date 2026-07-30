@@ -38,6 +38,11 @@
     "choose_label": "Choose a label",
     "search_labels": "Search labels",
     "create_label": "Create \"{}\" label",
+    "create_new_label": "Create new label",
+    "new_label_title": "New label",
+    "label_title_hint": "Label title",
+    "color": "Color",
+    "create_label_action": "Create label",
     "detail_title": "Expense",
     "period_day": "Day",
     "period_week": "Week",
@@ -77,7 +82,12 @@
   },
   "analytics": {
     "title": "Analytics",
-    "coming_soon": "Spending breakdowns and savings trends will appear here."
+    "income": "Income",
+    "expenses": "Expenses",
+    "spending_by_category": "Spending by category",
+    "monthly_savings": "Monthly savings",
+    "top_categories": "Top categories",
+    "no_expenses": "No expenses this month."
   },
   "settings": {
     "title": "Settings",

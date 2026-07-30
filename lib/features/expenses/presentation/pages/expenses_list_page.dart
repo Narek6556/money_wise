@@ -6,9 +6,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money_wise/config/di/injection.dart';
 import 'package:money_wise/config/router/app_router.gr.dart';
 import 'package:money_wise/features/expenses/presentation/store/expense_store.dart';
-import 'package:money_wise/features/expenses/presentation/widgets/expenses_category_chips.dart';
+import 'package:money_wise/features/expenses/presentation/widgets/expenses_collapsing_header.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/expenses_list.dart';
-import 'package:money_wise/features/expenses/presentation/widgets/period_navigator.dart';
+import 'package:money_wise/features/expenses/presentation/widgets/expenses_sticky_chips.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/period_segmented_control.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/period_total_row.dart';
 import 'package:money_wise/shared/domain/models/nav_event.dart';
@@ -76,41 +76,30 @@ class _ExpensesListView extends HookWidget {
         onTap: store.openAddExpense,
         label: LocaleKeys.expenses_add_expense.tr(),
       ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s18,
-                AppSpacing.s16,
-                AppSpacing.s18,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    LocaleKeys.expenses_title.tr(),
-                    style: AppTextStyles.pageTitle.copyWith(
-                      color: AppColors.fg,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  const PeriodNavigator(),
-                  const SizedBox(height: 14),
-                  const PeriodSegmentedControl(),
-                  const SizedBox(height: 12),
-                ],
+      body: const SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            ExpensesCollapsingHeader(),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.s18,
+                  14,
+                  AppSpacing.s18,
+                  12,
+                ),
+                child: PeriodSegmentedControl(),
               ),
             ),
-            const ExpensesCategoryChips(),
-            const SizedBox(height: 10),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.s18),
-              child: PeriodTotalRow(),
+            ExpensesStickyChips(),
+            SliverToBoxAdapter(child: SizedBox(height: 10)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.s18),
+                child: PeriodTotalRow(),
+              ),
             ),
-            const Expanded(child: ExpensesList()),
+            ExpensesList(),
           ],
         ),
       ),
