@@ -261,6 +261,18 @@ mixin _$AnalyticsStore on _AnalyticsStore, Store {
   }
 
   @override
+  void selectMonth(int year, int monthIndex) {
+    final _$actionInfo = _$_AnalyticsStoreActionController.startAction(
+      name: '_AnalyticsStore.selectMonth',
+    );
+    try {
+      return super.selectMonth(year, monthIndex);
+    } finally {
+      _$_AnalyticsStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   String toString() {
     return '''
 hasExpenses: ${hasExpenses},

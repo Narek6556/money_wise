@@ -147,11 +147,11 @@ abstract final class AppTextStyles {
   );
 
   /// Large left-aligned page title replacing an AppBar, e.g. "Expenses":
-  /// 32px/w700.
+  /// 24px/w700.
   static const TextStyle pageTitle = TextStyle(
-    fontSize: 32,
+    fontSize: 24,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
   );
 
   /// "See all →" link: 13px/w500.

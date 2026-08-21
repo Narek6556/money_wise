@@ -47,6 +47,10 @@
     "period_day": "Day",
     "period_week": "Week",
     "period_month": "Month",
+    "week_number": "Week {}",
+    "jump_today": "Today",
+    "jump_this_week": "This week",
+    "jump_this_month": "This month",
     "not_found": "Expense not found.",
     "note": "Note",
     "cancel": "Cancel",
@@ -54,7 +58,8 @@
     "delete_confirm_title": "Delete expense?",
     "delete_confirm_message": "This can't be undone.",
     "empty": "No expenses added yet.\nStart by adding your first expense.",
-    "validation": "Enter an amount, description, and label."
+    "validation": "Enter an amount, description, and label.",
+    "delete_pending": "Expense deleted"
   },
   "errors": {
     "delete_expense_failed": "Failed to delete expense. Please try again.",
@@ -78,7 +83,8 @@
     "save": "Save",
     "source": "Source",
     "source_hint": "e.g. Salary, Freelance",
-    "amount": "Amount"
+    "amount": "Amount",
+    "entry_delete_pending": "Income entry deleted"
   },
   "analytics": {
     "title": "Analytics",

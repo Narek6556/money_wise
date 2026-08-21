@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:money_wise/config/di/injection.dart';
 import 'package:money_wise/features/expenses/presentation/store/expense_store.dart';
+import 'package:money_wise/features/expenses/presentation/widgets/calendar_picker_sheet.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/expense_form_fields.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/label_picker_sheet.dart';
 import 'package:money_wise/shared/domain/models/label.dart';
@@ -17,20 +18,27 @@ import 'package:provider/provider.dart';
 
 @RoutePage()
 class AddExpensePage extends HookWidget {
-  const AddExpensePage({super.key});
+  const AddExpensePage({super.key, this.initialDate});
+
+  /// Day the form opens on. Callers that were looking at a particular date
+  /// pass it through so the expense lands where the user was looking;
+  /// omitting it falls back to today.
+  final DateTime? initialDate;
 
   @override
   Widget build(BuildContext context) {
     return Provider<ExpenseStore>(
       create: (_) => getIt<ExpenseStore>(),
       dispose: (_, store) => store.dispose(),
-      child: const _AddExpenseView(),
+      child: _AddExpenseView(initialDate: initialDate),
     );
   }
 }
 
 class _AddExpenseView extends HookWidget {
-  const _AddExpenseView();
+  const _AddExpenseView({this.initialDate});
+
+  final DateTime? initialDate;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +65,7 @@ class _AddExpenseView extends HookWidget {
     final amountText = useValueListenable(amountController);
     final descriptionText = useValueListenable(descriptionController);
     final selectedLabel = useState<Label?>(null);
-    final selectedDate = useState<DateTime>(DateTime.now());
+    final selectedDate = useState<DateTime>(initialDate ?? DateTime.now());
 
     final parsedAmount = int.tryParse(amountText.text.trim());
     final canSave =
@@ -80,11 +88,22 @@ class _AddExpenseView extends HookWidget {
     }
 
     Future<void> pickDate() async {
-      final picked = await showAppDatePicker(
+      await showModalBottomSheet<void>(
         context: context,
-        initialDate: selectedDate.value,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: AppColors.surface,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetBr),
+        builder: (_) => CalendarPickerSheet(
+          initialYear: selectedDate.value.year,
+          initialMonthIndex: selectedDate.value.month - 1,
+          isHighlighted: (day) =>
+              day.year == selectedDate.value.year &&
+              day.month == selectedDate.value.month &&
+              day.day == selectedDate.value.day,
+          onSelectDay: (day) => selectedDate.value = day,
+        ),
       );
-      if (picked != null) selectedDate.value = picked;
     }
 
     Future<void> save() async {
@@ -119,67 +138,70 @@ class _AddExpenseView extends HookWidget {
         child: Column(
           children: [
             Expanded(
-              child: ListView(
+              child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.s16),
-                children: [
-                  AppTextField(
-                    controller: amountController,
-                    focusNode: amountFocusNode,
-                    label: LocaleKeys.expenses_amount_label.tr(),
-                    hintText: '0',
-                    suffixText: 'AMD',
-                    keyboardType: TextInputType.number,
-                    autofocus: true,
-                    large: true,
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  AppTextField(
-                    controller: descriptionController,
-                    label: LocaleKeys.expenses_description.tr(),
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  FieldLabel(text: LocaleKeys.expenses_label.tr()),
-                  BoxedRow(
-                    onTap: pickLabel,
-                    leading: selectedLabel.value != null
-                        ? Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.fromHex(
-                                selectedLabel.value!.color,
-                              ),
-                            ),
-                          )
-                        : const Icon(
-                            PhosphorIconsRegular.tag,
-                            size: 18,
-                            color: AppColors.muted,
-                          ),
-                    text:
-                        selectedLabel.value?.name ??
-                        LocaleKeys.expenses_none_selected.tr(),
-                    textColor: selectedLabel.value != null
-                        ? AppColors.fg
-                        : AppColors.faint,
-                    trailing: PhosphorIconsRegular.caretRight,
-                  ),
-                  const SizedBox(height: AppSpacing.s16),
-                  FieldLabel(text: LocaleKeys.expenses_date.tr()),
-                  BoxedRow(
-                    onTap: pickDate,
-                    leading: const Icon(
-                      PhosphorIconsRegular.calendarBlank,
-                      size: 18,
-                      color: AppColors.muted,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppTextField(
+                      controller: amountController,
+                      focusNode: amountFocusNode,
+                      label: LocaleKeys.expenses_amount_label.tr(),
+                      hintText: '0',
+                      suffixText: 'AMD',
+                      keyboardType: TextInputType.number,
+                      autofocus: true,
+                      large: true,
                     ),
-                    text: DateFormat.yMMMd(
-                      context.locale.languageCode,
-                    ).format(selectedDate.value),
-                    textColor: AppColors.fg,
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.s16),
+                    AppTextField(
+                      controller: descriptionController,
+                      label: LocaleKeys.expenses_description.tr(),
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    FieldLabel(text: LocaleKeys.expenses_label.tr()),
+                    BoxedRow(
+                      onTap: pickLabel,
+                      leading: selectedLabel.value != null
+                          ? Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.fromHex(
+                                  selectedLabel.value!.color,
+                                ),
+                              ),
+                            )
+                          : const Icon(
+                              PhosphorIconsRegular.tag,
+                              size: 18,
+                              color: AppColors.muted,
+                            ),
+                      text:
+                          selectedLabel.value?.name ??
+                          LocaleKeys.expenses_none_selected.tr(),
+                      textColor: selectedLabel.value != null
+                          ? AppColors.fg
+                          : AppColors.faint,
+                      trailing: PhosphorIconsRegular.caretRight,
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    FieldLabel(text: LocaleKeys.expenses_date.tr()),
+                    BoxedRow(
+                      onTap: pickDate,
+                      leading: const Icon(
+                        PhosphorIconsRegular.calendarBlank,
+                        size: 18,
+                        color: AppColors.muted,
+                      ),
+                      text: DateFormat.yMMMd(
+                        context.locale.languageCode,
+                      ).format(selectedDate.value),
+                      textColor: AppColors.fg,
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(

@@ -149,6 +149,11 @@ abstract class _AnalyticsStore with Store {
   void nextMonth() =>
       _selectMonth(DateTime(_selectedMonth.year, _selectedMonth.month + 1));
 
+  /// Jumps directly to a month, e.g. from the month strip picker.
+  @action
+  void selectMonth(int year, int monthIndex) =>
+      _selectMonth(DateTime(year, monthIndex + 1));
+
   Future<int> _totalExpensesFor(DateTime month) async {
     final expenses = await _expenseService.watchByMonth(month).first;
     return expenses.fold<int>(0, (sum, e) => sum + e.amount);

@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:money_wise/config/di/injection.dart';
 import 'package:money_wise/features/expenses/presentation/store/expense_detail_store.dart';
+import 'package:money_wise/features/expenses/presentation/widgets/calendar_picker_sheet.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/expense_form_fields.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/label_picker_sheet.dart';
 import 'package:money_wise/shared/domain/models/expense.dart';
@@ -94,11 +95,22 @@ class _ExpenseDetailView extends HookWidget {
     }
 
     Future<void> pickDate() async {
-      final picked = await showAppDatePicker(
+      await showModalBottomSheet<void>(
         context: context,
-        initialDate: selectedDate.value,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: AppColors.surface,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetBr),
+        builder: (_) => CalendarPickerSheet(
+          initialYear: selectedDate.value.year,
+          initialMonthIndex: selectedDate.value.month - 1,
+          isHighlighted: (day) =>
+              day.year == selectedDate.value.year &&
+              day.month == selectedDate.value.month &&
+              day.day == selectedDate.value.day,
+          onSelectDay: (day) => selectedDate.value = day,
+        ),
       );
-      if (picked != null) selectedDate.value = picked;
     }
 
     Future<void> save() async {

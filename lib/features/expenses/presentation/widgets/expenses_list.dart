@@ -58,14 +58,49 @@ class ExpensesList extends HookWidget {
                         padding: const EdgeInsets.only(
                           bottom: AppSpacing.s8,
                           left: 2,
+                          right: 2,
                         ),
-                        child: Text(
-                          DateFormat.MMMd(locale).format(group.date),
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.muted,
-                          ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              DateFormat.MMMd(locale).format(group.date),
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            if (store.period != ExpensePeriod.day)
+                              Text.rich(
+                                TextSpan(
+                                  text: CurrencyFormatter.formatNumber(
+                                    group.total,
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.muted,
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                  children: [
+                                    const WidgetSpan(
+                                      child: SizedBox(width: 2),
+                                    ),
+                                    const TextSpan(
+                                      text: 'AMD',
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.faint,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       for (var i = 0; i < group.expenses.length; i++) ...[

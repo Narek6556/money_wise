@@ -3,10 +3,13 @@ import 'package:flutter/widgets.dart';
 /// Spacing tokens for MoneyWise (8pt base grid). Values extracted from the
 /// design handover — never use arbitrary spacing.
 abstract final class AppSpacing {
+  static const double s2 = 2;
   static const double s4 = 4;
+  static const double s6 = 6;
   static const double s8 = 8;
   static const double s9 = 9;
   static const double s11 = 11; // card pair gap, inc-row internal gap
+  static const double s12 = 12; // month strip rule gap
   static const double s13 = 13; // expense row padding
   static const double s14 = 14; // mini card padding vertical
   static const double s15 = 15; // income card padding

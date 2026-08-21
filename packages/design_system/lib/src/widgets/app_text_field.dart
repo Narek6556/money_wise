@@ -9,11 +9,16 @@ import '../tokens/app_text_styles.dart';
 
 /// Single boxed text-input control used across the app — bottom sheets and
 /// forms alike. Renders an optional uppercase field label above a bordered
-/// box that highlights (border + focus ring) while focused.
+/// box that highlights (border + focus ring) while focused; the label above
+/// also picks up the focus color while the field is focused.
 ///
 /// This is the only text-input widget the app should use; do not reach for
 /// a bare [TextField] outside this file.
-class AppTextField extends StatelessWidget {
+///
+/// A [focusNode] is optional — when omitted, the field manages its own
+/// internally so focus styling always works without the caller having to
+/// wire one up.
+class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
     required this.controller,
@@ -43,18 +48,50 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 
   @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  FocusNode? _ownedFocusNode;
+
+  FocusNode get _focusNode => widget.focusNode ?? _ownedFocusNode!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focusNode == null) _ownedFocusNode = FocusNode();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode == null && widget.focusNode != null) {
+      _ownedFocusNode?.dispose();
+      _ownedFocusNode = null;
+    } else if (oldWidget.focusNode != null && widget.focusNode == null) {
+      _ownedFocusNode = FocusNode();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownedFocusNode?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final field = ListenableBuilder(
-      listenable: focusNode ?? const _NeverNotify(),
+      listenable: _focusNode,
       builder: (context, _) {
-        final isFocused = focusNode?.hasFocus ?? false;
+        final isFocused = _focusNode.hasFocus;
         final textStyle =
-            (large ? AppTextStyles.amountMini : AppTextStyles.fieldValue)
+            (widget.large ? AppTextStyles.amountMini : AppTextStyles.fieldValue)
                 .copyWith(color: AppColors.fg);
         return AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           curve: AppAnim.ease,
-          height: large ? 64 : 52,
+          height: widget.large ? 64 : 52,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: AppColors.bg,
@@ -77,27 +114,27 @@ class AppTextField extends StatelessWidget {
             children: [
               Expanded(
                 child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  autofocus: autofocus,
-                  keyboardType: keyboardType,
-                  inputFormatters: inputFormatters,
-                  onChanged: onChanged,
+                  controller: widget.controller,
+                  focusNode: _focusNode,
+                  autofocus: widget.autofocus,
+                  keyboardType: widget.keyboardType,
+                  inputFormatters: widget.inputFormatters,
+                  onChanged: widget.onChanged,
                   style: textStyle,
                   textAlignVertical: TextAlignVertical.center,
                   decoration: InputDecoration(
                     filled: false,
                     border: InputBorder.none,
                     isCollapsed: true,
-                    hintText: hintText,
+                    hintText: widget.hintText,
                     hintStyle: textStyle.copyWith(color: AppColors.faint),
                   ),
                 ),
               ),
-              if (suffixText != null) ...[
+              if (widget.suffixText != null) ...[
                 const SizedBox(width: 10),
                 Text(
-                  suffixText!,
+                  widget.suffixText!,
                   style: AppTextStyles.fieldLabel.copyWith(color: AppColors.muted),
                 ),
               ],
@@ -107,29 +144,22 @@ class AppTextField extends StatelessWidget {
       },
     );
 
-    if (label == null) return field;
+    if (widget.label == null) return field;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          label!.toUpperCase(),
-          style: AppTextStyles.fieldLabel.copyWith(color: AppColors.faint),
+        ListenableBuilder(
+          listenable: _focusNode,
+          builder: (context, _) => Text(
+            widget.label!.toUpperCase(),
+            style: AppTextStyles.fieldLabel.copyWith(
+              color: _focusNode.hasFocus ? AppColors.accent : AppColors.faint,
+            ),
+          ),
         ),
         const SizedBox(height: AppSpacing.s9),
         field,
       ],
     );
   }
-}
-
-/// No-op [Listenable] used when [AppTextField.focusNode] is omitted, so the
-/// field can still render (unfocused, static) without a null check.
-class _NeverNotify extends Listenable {
-  const _NeverNotify();
-
-  @override
-  void addListener(VoidCallback listener) {}
-
-  @override
-  void removeListener(VoidCallback listener) {}
 }

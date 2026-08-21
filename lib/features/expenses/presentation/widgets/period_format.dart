@@ -2,9 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:money_wise/features/expenses/presentation/store/expense_store.dart';
 
-/// Human-readable label for the store's currently selected period — shared
-/// by [PeriodNavigator] (nav header) and [PeriodTotalRow] (totals row) so
-/// both always agree.
+/// Human-readable label for the store's currently selected period, used by
+/// the totals row above the list.
 String periodRangeLabel(BuildContext context, ExpenseStore store) {
   final locale = context.locale.languageCode;
   switch (store.period) {

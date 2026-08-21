@@ -6,9 +6,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money_wise/config/di/injection.dart';
 import 'package:money_wise/config/router/app_router.gr.dart';
 import 'package:money_wise/features/expenses/presentation/store/expense_store.dart';
-import 'package:money_wise/features/expenses/presentation/widgets/expenses_collapsing_header.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/expenses_list.dart';
-import 'package:money_wise/features/expenses/presentation/widgets/expenses_sticky_chips.dart';
+import 'package:money_wise/features/expenses/presentation/widgets/expenses_pinned_header.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/period_segmented_control.dart';
 import 'package:money_wise/features/expenses/presentation/widgets/period_total_row.dart';
 import 'package:money_wise/shared/domain/models/nav_event.dart';
@@ -45,7 +44,7 @@ class _ExpensesListView extends HookWidget {
           case NavPop():
             router.maybePop();
           case NavOpenAddExpense():
-            router.push(const AddExpenseRoute());
+            router.push(AddExpenseRoute(initialDate: store.newExpenseDate));
           case NavOpenExpenseDetail(:final id):
             router.push(ExpenseDetailRoute(id: id));
           case NavOpenMonthlyIncome():
@@ -79,20 +78,20 @@ class _ExpensesListView extends HookWidget {
       body: const SafeArea(
         child: CustomScrollView(
           slivers: [
-            ExpensesCollapsingHeader(),
+            // Scrolls away — set once, then left alone.
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.s18,
-                  14,
+                  AppSpacing.s16,
                   AppSpacing.s18,
-                  12,
+                  0,
                 ),
                 child: PeriodSegmentedControl(),
               ),
             ),
-            ExpensesStickyChips(),
-            SliverToBoxAdapter(child: SizedBox(height: 10)),
+            // Stays put while the list scrolls underneath.
+            ExpensesPinnedHeader(),
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.s18),

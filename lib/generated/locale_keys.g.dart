@@ -47,6 +47,10 @@ abstract class  LocaleKeys {
   static const expenses_period_day = 'expenses.period_day';
   static const expenses_period_week = 'expenses.period_week';
   static const expenses_period_month = 'expenses.period_month';
+  static const expenses_week_number = 'expenses.week_number';
+  static const expenses_jump_today = 'expenses.jump_today';
+  static const expenses_jump_this_week = 'expenses.jump_this_week';
+  static const expenses_jump_this_month = 'expenses.jump_this_month';
   static const expenses_not_found = 'expenses.not_found';
   static const expenses_note = 'expenses.note';
   static const expenses_cancel = 'expenses.cancel';
@@ -55,6 +59,7 @@ abstract class  LocaleKeys {
   static const expenses_delete_confirm_message = 'expenses.delete_confirm_message';
   static const expenses_empty = 'expenses.empty';
   static const expenses_validation = 'expenses.validation';
+  static const expenses_delete_pending = 'expenses.delete_pending';
   static const expenses = 'expenses';
   static const errors_delete_expense_failed = 'errors.delete_expense_failed';
   static const errors_add_expense_failed = 'errors.add_expense_failed';
@@ -76,6 +81,7 @@ abstract class  LocaleKeys {
   static const income_source = 'income.source';
   static const income_source_hint = 'income.source_hint';
   static const income_amount = 'income.amount';
+  static const income_entry_delete_pending = 'income.entry_delete_pending';
   static const income = 'income';
   static const analytics_title = 'analytics.title';
   static const analytics_income = 'analytics.income';

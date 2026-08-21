@@ -1,7 +1,9 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 import 'package:money_wise/shared/widgets/top_toast.dart';
+import 'package:money_wise/shared/widgets/undo_action_toast.dart';
 import 'package:money_wise/config/router/app_router.dart';
 import 'package:money_wise_design_system/design_system.dart';
 
@@ -17,6 +19,13 @@ class AppNavigator {
   TabsRouter? _shellTabs;
 
   BuildContext? get _context => _router.navigatorKey.currentContext;
+
+  /// The root navigator's own [Overlay]. Resolved from the navigator *state*
+  /// rather than [_context]: `navigatorKey.currentContext` is the Navigator
+  /// element itself, and a Navigator's Overlay is its descendant — so an
+  /// ancestor lookup (`Overlay.of`) from that context throws "No Overlay
+  /// widget found".
+  OverlayState? get _overlay => _router.navigatorKey.currentState?.overlay;
 
   /// Registered by [AppBottomNav] so stores can switch shell tabs without
   /// holding a BuildContext themselves.
@@ -68,14 +77,25 @@ class AppNavigator {
   }
 
   void showSuccessToast(String message) {
-    final context = _context;
-    if (context == null) return;
-    showTopToast(context, message, background: AppColors.success);
+    final overlay = _overlay;
+    if (overlay == null) return;
+    showTopToastIn(overlay, message, background: AppColors.success);
   }
 
   void showErrorToast(String message) {
-    final context = _context;
-    if (context == null) return;
-    showTopToast(context, message, background: AppColors.error);
+    final overlay = _overlay;
+    if (overlay == null) return;
+    showTopToastIn(overlay, message, background: AppColors.error);
+  }
+
+  /// Shows a 3-second approve/decline confirmation toast for a destructive
+  /// action already applied optimistically. Resolves `true` if approved
+  /// (tapped or timed out) — the caller should then persist the action —
+  /// or `false` if declined, meaning the caller should roll it back.
+  /// [messageKey] is a raw locale key, translated internally.
+  Future<bool> showUndoDeleteToast(String messageKey) {
+    final overlay = _overlay;
+    if (overlay == null) return Future.value(true);
+    return showUndoActionToast(overlay, messageKey.tr());
   }
 }

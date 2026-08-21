@@ -17,4 +17,5 @@ abstract final class AppRadius {
   static const BorderRadius sheetBr =
       BorderRadius.vertical(top: Radius.circular(sheet));
   static const BorderRadius avatar = BorderRadius.all(Radius.circular(999));
+  static const BorderRadius cardMd = BorderRadius.all(Radius.circular(md));
 }

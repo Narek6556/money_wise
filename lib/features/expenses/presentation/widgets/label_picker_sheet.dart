@@ -75,145 +75,143 @@ class LabelPickerSheet extends HookWidget {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 5,
-                  margin: const EdgeInsets.only(bottom: 20),
-                  decoration: const BoxDecoration(
-                    color: AppColors.border2,
-                    borderRadius: BorderRadius.all(Radius.circular(2.5)),
-                  ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s20,
+          AppSpacing.s8,
+          AppSpacing.s20,
+          AppSpacing.s16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 5,
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: const BoxDecoration(
+                  color: AppColors.border2,
+                  borderRadius: BorderRadius.all(Radius.circular(2.5)),
                 ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    LocaleKeys.expenses_choose_label.tr(),
-                    style: AppTextStyles.sheetTitle.copyWith(
-                      color: AppColors.fg,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  LocaleKeys.expenses_choose_label.tr(),
+                  style: AppTextStyles.sheetTitle.copyWith(color: AppColors.fg),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(
+                      color: AppColors.bg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      PhosphorIconsRegular.x,
+                      size: 14,
+                      color: AppColors.muted,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: AppColors.bg,
-                        shape: BoxShape.circle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            AppTextField(
+              controller: searchController,
+              hintText: LocaleKeys.expenses_search_labels.tr(),
+              autofocus: false,
+            ),
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: openCreateSheet,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.accent, width: 1.5),
                       ),
                       child: const Icon(
-                        PhosphorIconsRegular.x,
-                        size: 14,
-                        color: AppColors.muted,
+                        PhosphorIconsBold.plus,
+                        size: 13,
+                        color: AppColors.accent,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              AppTextField(
-                controller: searchController,
-                hintText: LocaleKeys.expenses_search_labels.tr(),
-                autofocus: false,
-              ),
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: openCreateSheet,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 24,
-                        height: 24,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.accent,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: const Icon(
-                          PhosphorIconsBold.plus,
-                          size: 13,
-                          color: AppColors.accent,
-                        ),
+                    const SizedBox(width: AppSpacing.s9),
+                    Text(
+                      LocaleKeys.expenses_create_new_label.tr(),
+                      style: AppTextStyles.addIncomeLabel.copyWith(
+                        color: AppColors.accent,
                       ),
-                      const SizedBox(width: AppSpacing.s9),
-                      Text(
-                        LocaleKeys.expenses_create_new_label.tr(),
-                        style: AppTextStyles.addIncomeLabel.copyWith(
-                          color: AppColors.accent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final label in filtered)
-                      _LabelRow(
-                        label: label,
-                        onTap: () => Navigator.of(context).pop(label),
-                      ),
-                    if (query.isNotEmpty && !hasExactMatch)
-                      GestureDetector(
-                        onTap: create,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 22,
-                                height: 22,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(7),
-                                  border: Border.all(
-                                    color: AppColors.accent,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: const Icon(
-                                  PhosphorIconsBold.plus,
-                                  size: 12,
-                                  color: AppColors.accent,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.s9),
-                              Expanded(
-                                child: Text(
-                                  LocaleKeys.expenses_create_label.tr(
-                                    args: [query],
-                                  ),
-                                  style: AppTextStyles.addIncomeLabel.copyWith(
-                                    color: AppColors.accent,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    ),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final label in filtered)
+                    _LabelRow(
+                      label: label,
+                      onTap: () => Navigator.of(context).pop(label),
+                    ),
+                  if (query.isNotEmpty && !hasExactMatch)
+                    GestureDetector(
+                      onTap: create,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 22,
+                              height: 22,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(7),
+                                border: Border.all(
+                                  color: AppColors.accent,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: const Icon(
+                                PhosphorIconsBold.plus,
+                                size: 12,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.s9),
+                            Expanded(
+                              child: Text(
+                                LocaleKeys.expenses_create_label.tr(
+                                  args: [query],
+                                ),
+                                style: AppTextStyles.addIncomeLabel.copyWith(
+                                  color: AppColors.accent,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -227,7 +227,7 @@ abstract class _DashboardStore with Store {
         ),
       );
 
-  void openAddExpense() => _appNavigator.push(const AddExpenseRoute());
+  void openAddExpense() => _appNavigator.push(AddExpenseRoute());
 
   void openExpenseDetail(int id) =>
       _appNavigator.push(ExpenseDetailRoute(id: id));
@@ -279,6 +279,14 @@ abstract class _DashboardStore with Store {
     final previous = ObservableList.of(_incomeEntries);
     _incomeEntries =
         ObservableList.of(_incomeEntries.where((e) => e.id != id));
+
+    final approved = await _appNavigator.showUndoDeleteToast(
+      LocaleKeys.income_entry_delete_pending,
+    );
+    if (!approved) {
+      _incomeEntries = previous;
+      return;
+    }
     try {
       await _removeIncomeEntry(id);
     } catch (_) {
@@ -291,6 +299,14 @@ abstract class _DashboardStore with Store {
   Future<void> deleteExpense(int id) async {
     final previous = ObservableList.of(_expenses);
     _expenses = ObservableList.of(_expenses.where((e) => e.id != id));
+
+    final approved = await _appNavigator.showUndoDeleteToast(
+      LocaleKeys.expenses_delete_pending,
+    );
+    if (!approved) {
+      _expenses = previous;
+      return;
+    }
     try {
       await _expenseService.deleteExpense(id);
     } catch (_) {

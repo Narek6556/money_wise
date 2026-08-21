@@ -47,6 +47,50 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     () => super.periodTotal,
     name: '_ExpenseStore.periodTotal',
   )).value;
+  Computed<int>? _$stripYearComputed;
+
+  @override
+  int get stripYear => (_$stripYearComputed ??= Computed<int>(
+    () => super.stripYear,
+    name: '_ExpenseStore.stripYear',
+  )).value;
+  Computed<int>? _$stripItemCountComputed;
+
+  @override
+  int get stripItemCount => (_$stripItemCountComputed ??= Computed<int>(
+    () => super.stripItemCount,
+    name: '_ExpenseStore.stripItemCount',
+  )).value;
+  Computed<int>? _$stripSelectedIndexComputed;
+
+  @override
+  int get stripSelectedIndex => (_$stripSelectedIndexComputed ??= Computed<int>(
+    () => super.stripSelectedIndex,
+    name: '_ExpenseStore.stripSelectedIndex',
+  )).value;
+  Computed<Map<int, int>>? _$stripTotalsComputed;
+
+  @override
+  Map<int, int> get stripTotals =>
+      (_$stripTotalsComputed ??= Computed<Map<int, int>>(
+        () => super.stripTotals,
+        name: '_ExpenseStore.stripTotals',
+      )).value;
+  Computed<bool>? _$isCurrentPeriodComputed;
+
+  @override
+  bool get isCurrentPeriod => (_$isCurrentPeriodComputed ??= Computed<bool>(
+    () => super.isCurrentPeriod,
+    name: '_ExpenseStore.isCurrentPeriod',
+  )).value;
+  Computed<DateTime>? _$newExpenseDateComputed;
+
+  @override
+  DateTime get newExpenseDate =>
+      (_$newExpenseDateComputed ??= Computed<DateTime>(
+        () => super.newExpenseDate,
+        name: '_ExpenseStore.newExpenseDate',
+      )).value;
 
   late final _$_periodAtom = Atom(
     name: '_ExpenseStore._period',
@@ -148,6 +192,26 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
     });
   }
 
+  late final _$_yearExpensesAtom = Atom(
+    name: '_ExpenseStore._yearExpenses',
+    context: context,
+  );
+
+  ObservableList<Expense> get yearExpenses {
+    _$_yearExpensesAtom.reportRead();
+    return super._yearExpenses;
+  }
+
+  @override
+  ObservableList<Expense> get _yearExpenses => yearExpenses;
+
+  @override
+  set _yearExpenses(ObservableList<Expense> value) {
+    _$_yearExpensesAtom.reportWrite(value, super._yearExpenses, () {
+      super._yearExpenses = value;
+    });
+  }
+
   late final _$_labelsAtom = Atom(
     name: '_ExpenseStore._labels',
     context: context,
@@ -246,12 +310,48 @@ mixin _$ExpenseStore on _ExpenseStore, Store {
   );
 
   @override
+  void selectStripIndex(int index) {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.selectStripIndex',
+    );
+    try {
+      return super.selectStripIndex(index);
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void jumpToToday() {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore.jumpToToday',
+    );
+    try {
+      return super.jumpToToday();
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _onPeriodExpenses(List<Expense> list) {
     final _$actionInfo = _$_ExpenseStoreActionController.startAction(
       name: '_ExpenseStore._onPeriodExpenses',
     );
     try {
       return super._onPeriodExpenses(list);
+    } finally {
+      _$_ExpenseStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _onYearExpenses(List<Expense> list) {
+    final _$actionInfo = _$_ExpenseStoreActionController.startAction(
+      name: '_ExpenseStore._onYearExpenses',
+    );
+    try {
+      return super._onYearExpenses(list);
     } finally {
       _$_ExpenseStoreActionController.endAction(_$actionInfo);
     }
@@ -360,7 +460,13 @@ hasExpenses: ${hasExpenses},
 filterLabels: ${filterLabels},
 filteredExpenses: ${filteredExpenses},
 groupedExpenses: ${groupedExpenses},
-periodTotal: ${periodTotal}
+periodTotal: ${periodTotal},
+stripYear: ${stripYear},
+stripItemCount: ${stripItemCount},
+stripSelectedIndex: ${stripSelectedIndex},
+stripTotals: ${stripTotals},
+isCurrentPeriod: ${isCurrentPeriod},
+newExpenseDate: ${newExpenseDate}
     ''';
   }
 }

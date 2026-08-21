@@ -17,6 +17,33 @@ abstract final class AppShadows {
     ),
   ];
 
+  /// Selected pill in the month strip picker — tighter and slightly stronger
+  /// than [card], so the active month lifts off the page background.
+  static const List<BoxShadow> pill = [
+    BoxShadow(
+      color: Color(0x2914161C),
+      blurRadius: 12,
+      spreadRadius: -6,
+      offset: Offset(0, 4),
+    ),
+    BoxShadow(
+      color: Color(0x0D14161C),
+      blurRadius: 2,
+      offset: Offset(0, 1),
+    ),
+  ];
+
+  /// Selected cell in the Expenses period strip — a dark pill on the page
+  /// background, so it needs more lift than the light [pill].
+  static const List<BoxShadow> pillDark = [
+    BoxShadow(
+      color: Color(0x5914161C),
+      blurRadius: 16,
+      spreadRadius: -8,
+      offset: Offset(0, 6),
+    ),
+  ];
+
   /// FAB shadow (accent hue).
   static const List<BoxShadow> fab = [
     BoxShadow(

@@ -58,8 +58,15 @@ class CreateLabelSheet extends HookWidget {
     Future<void> save() async {
       if (!canSave) return;
       isSaving.value = true;
-      final label = await onCreate(title, selectedColor.value);
-      if (context.mounted) Navigator.of(context).pop(label);
+      try {
+        final label = await onCreate(title, selectedColor.value);
+        if (context.mounted) Navigator.of(context).pop(label);
+      } catch (_) {
+        // Hand the button back rather than leaving it latched off — a failed
+        // write used to disable "Create label" for good, with nothing on
+        // screen to say why.
+        isSaving.value = false;
+      }
     }
 
     return Padding(

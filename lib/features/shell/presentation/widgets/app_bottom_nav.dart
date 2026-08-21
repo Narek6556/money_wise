@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:money_wise/config/di/injection.dart';
@@ -27,16 +25,20 @@ class AppBottomNav extends HookWidget {
   final ValueChanged<int> onTabSelected;
   final TabsRouter tabsRouter;
 
-  static const _pillHeight = 64.0;
-  static const _bottomMargin = AppSpacing.s8;
+  /// Icon (22) + gap (4) + the label's pinned line box (12.6) = 38.6, so 40
+  /// fits with a little spare. [_NavTab] fixes that line height rather than
+  /// leaving the bar's height hostage to the font's own metrics.
+  static const _contentHeight = 40.0;
+  static const _verticalPadding = AppSpacing.s6;
 
-  /// Total vertical space this floating nav occupies, safe-area inclusive.
+  /// Total vertical space this nav occupies, safe-area inclusive.
   /// Tab pages with an `extendBody: true` shell (content draws behind the
   /// nav) should pad their own floating action button by this much so it
-  /// keeps floating above the pill instead of sinking behind it.
+  /// keeps floating above the bar instead of sinking behind it.
   static double reservedHeight(BuildContext context) =>
-      math.max(MediaQuery.paddingOf(context).bottom, _bottomMargin) +
-      _pillHeight;
+      _contentHeight +
+      _verticalPadding * 2 +
+      MediaQuery.paddingOf(context).bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -64,32 +66,38 @@ class AppBottomNav extends HookWidget {
       ),
     ];
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          height: _pillHeight,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-          decoration: const BoxDecoration(
-            color: Color(0xD0FAFAFD), // AppColors.surface2 at ~82% opacity
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < tabs.length; i++)
-                Expanded(
-                  child: _NavTab(
-                    icon: activeIndex == i ? tabs[i].activeIcon : tabs[i].icon,
-                    label: tabs[i].label,
-                    active: activeIndex == i,
-                    onTap: () => onTabSelected(i),
-                  ),
+    // The home-indicator inset lives *inside* the bar, so the fill and its
+    // top border still run to the very bottom of the screen while the tabs
+    // themselves sit clear of the indicator.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xD0FAFAFD),
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        _verticalPadding,
+        AppSpacing.s16,
+        _verticalPadding + bottomInset,
+      ),
+      child: SizedBox(
+        height: _contentHeight,
+        child: Row(
+          children: [
+            for (var i = 0; i < tabs.length; i++)
+              Expanded(
+                child: _NavTab(
+                  icon: activeIndex == i ? tabs[i].activeIcon : tabs[i].icon,
+                  label: tabs[i].label,
+                  active: activeIndex == i,
+                  onTap: () => onTabSelected(i),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.s16),
-      ],
+      ),
     );
   }
 }
@@ -136,7 +144,13 @@ class _NavTab extends HookWidget {
           children: [
             Icon(icon, size: 22, color: color),
             const SizedBox(height: AppSpacing.s4),
-            Text(label, style: AppTextStyles.tabLabel.copyWith(color: color)),
+            Text(
+              label,
+              style: AppTextStyles.tabLabel.copyWith(
+                color: color,
+                height: 1.2,
+              ),
+            ),
           ],
         ),
       ),

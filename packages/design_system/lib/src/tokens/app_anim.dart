@@ -36,4 +36,8 @@ abstract final class AppAnim {
 
   /// Month selector label change.
   static const Duration monthChange = Duration(milliseconds: 200);
+
+  /// Recent-expenses list swapping between label filters — long enough that
+  /// the height change reads as a glide rather than a jump.
+  static const Duration filterSwap = Duration(milliseconds: 280);
 }

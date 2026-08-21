@@ -1,6 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:money_wise/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:money_wise/config/di/injection.dart';
@@ -50,26 +48,19 @@ class _AnalyticsView extends HookWidget {
                     AppSpacing.s18,
                     100,
                   ),
-                  sliver: SliverToBoxAdapter(
+                  sliver: const SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          LocaleKeys.analytics_title.tr(),
-                          style: AppTextStyles.pageTitle.copyWith(
-                            color: AppColors.fg,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.s16),
-                        const AnalyticsMonthNavigator(),
-                        const SizedBox(height: AppSpacing.s20),
-                        const AnalyticsSummaryRow(),
-                        const SizedBox(height: 14),
-                        const SpendingByCategoryCard(),
-                        const SizedBox(height: 14),
-                        const MonthlySavingsCard(),
-                        const SizedBox(height: 14),
-                        const TopCategoriesCard(),
+                        AnalyticsMonthNavigator(),
+                        SizedBox(height: AppSpacing.s20),
+                        AnalyticsSummaryRow(),
+                        SizedBox(height: 14),
+                        SpendingByCategoryCard(),
+                        SizedBox(height: 14),
+                        MonthlySavingsCard(),
+                        SizedBox(height: 14),
+                        TopCategoriesCard(),
                       ],
                     ),
                   ),

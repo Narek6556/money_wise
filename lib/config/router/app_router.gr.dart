@@ -36,18 +36,51 @@ import 'package:money_wise/features/shell/presentation/pages/shell_page.dart'
 
 /// generated route for
 /// [_i1.AddExpensePage]
-class AddExpenseRoute extends _i12.PageRouteInfo<void> {
-  const AddExpenseRoute({List<_i12.PageRouteInfo>? children})
-    : super(AddExpenseRoute.name, initialChildren: children);
+class AddExpenseRoute extends _i12.PageRouteInfo<AddExpenseRouteArgs> {
+  AddExpenseRoute({
+    _i13.Key? key,
+    DateTime? initialDate,
+    List<_i12.PageRouteInfo>? children,
+  }) : super(
+         AddExpenseRoute.name,
+         args: AddExpenseRouteArgs(key: key, initialDate: initialDate),
+         initialChildren: children,
+       );
 
   static const String name = 'AddExpenseRoute';
 
   static _i12.PageInfo page = _i12.PageInfo(
     name,
     builder: (data) {
-      return const _i1.AddExpensePage();
+      final args = data.argsAs<AddExpenseRouteArgs>(
+        orElse: () => const AddExpenseRouteArgs(),
+      );
+      return _i1.AddExpensePage(key: args.key, initialDate: args.initialDate);
     },
   );
+}
+
+class AddExpenseRouteArgs {
+  const AddExpenseRouteArgs({this.key, this.initialDate});
+
+  final _i13.Key? key;
+
+  final DateTime? initialDate;
+
+  @override
+  String toString() {
+    return 'AddExpenseRouteArgs{key: $key, initialDate: $initialDate}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! AddExpenseRouteArgs) return false;
+    return key == other.key && initialDate == other.initialDate;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ initialDate.hashCode;
 }
 
 /// generated route for

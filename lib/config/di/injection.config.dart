@@ -121,14 +121,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i809.AppRouter>(
       () => appModule.router(gh<_i489.OnboardingGuard>()),
     );
+    gh.singleton<_i344.AppNavigator>(
+      () => _i344.AppNavigator(gh<_i809.AppRouter>()),
+    );
     gh.factory<_i556.ExpenseStore>(
       () => _i556.ExpenseStore(
         gh<_i110.ExpenseService>(),
         gh<_i224.LabelService>(),
+        gh<_i344.AppNavigator>(),
       ),
-    );
-    gh.singleton<_i344.AppNavigator>(
-      () => _i344.AppNavigator(gh<_i809.AppRouter>()),
     );
     gh.factory<_i482.AnalyticsStore>(
       () => _i482.AnalyticsStore(
